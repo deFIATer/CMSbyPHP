@@ -94,7 +94,38 @@ final class Updater
                     }
                 }
             } else {
-                $result['error'] = 'Nie udało się połączyć z GitHub API (kod błędu lub limit zapytań).';
+                // 3. Rate-limit-free fallback: follow https://github.com/<repo>/releases/latest redirect
+                $webOpts = [
+                    'http' => [
+                        'method'          => 'HEAD',
+                        'header'          => "User-Agent: CMSbyPHP/" . self::VERSION . "\r\n",
+                        'timeout'         => 8,
+                        'follow_location' => 0,
+                        'ignore_errors'   => true,
+                    ]
+                ];
+                $webCtx = stream_context_create($webOpts);
+                $headers = @get_headers('https://github.com/' . self::GITHUB_REPO . '/releases/latest', true, $webCtx);
+                $location = '';
+                if (is_array($headers)) {
+                    foreach ($headers as $hk => $hv) {
+                        if (strtolower((string)$hk) === 'location') {
+                            $location = is_array($hv) ? (string)end($hv) : (string)$hv;
+                        }
+                    }
+                }
+                if ($location !== '' && preg_match('#/releases/tag/([^/?\#]+)$#', $location, $m)) {
+                    $rawTag = $m[1];
+                    $cleanTag = ltrim($rawTag, 'vV');
+                    $result['latest_version'] = $cleanTag;
+                    $result['release_name'] = 'Wersja ' . $cleanTag;
+                    $result['download_url'] = "https://github.com/" . self::GITHUB_REPO . "/archive/refs/tags/{$rawTag}.zip";
+                    if (version_compare($cleanTag, self::VERSION, '>')) {
+                        $result['has_update'] = true;
+                    }
+                } else {
+                    $result['error'] = 'Nie udało się połączyć z GitHub API (limit zapytań IP hostingu). Możesz użyć przycisku „Zainstaluj ponownie”, aby pobrać najnowszą wersję bezpośrednio z gałęzi main.';
+                }
             }
         }
 

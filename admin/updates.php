@@ -62,7 +62,11 @@ require_once __DIR__ . '/views/header.php';
     </div>
 </div>
 
-<?php if (isset($_GET['checked'])): ?>
+<?php if (!empty($status['error'])): ?>
+    <div class="card" style="border-left: 4px solid var(--warning, #f59e0b); background: rgba(245, 158, 11, 0.1); padding: 12px 16px; margin-bottom: 20px; font-weight: 500; font-size: 13px; color: var(--text-main);">
+        ⚠️ <?= htmlspecialchars((string)$status['error'], ENT_QUOTES, 'UTF-8') ?>
+    </div>
+<?php elseif (isset($_GET['checked'])): ?>
     <div class="card" style="border-left: 4px solid var(--primary); background: rgba(37, 99, 235, 0.08); padding: 12px 16px; margin-bottom: 20px; font-weight: 500; font-size: 13px;">
         ✓ <?= _e('Successfully checked for updates with GitHub.') ?> (<?= date('H:i:s') ?>)
     </div>
