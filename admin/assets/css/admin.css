@@ -1346,7 +1346,7 @@ html.ui-modal-open { overflow: hidden; }
 }
 
 @media (max-width: 520px) {
-    .metrics-grid { grid-template-columns: 1fr; }
+    .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .content-area [style*="minmax(220px, 1fr)"] { grid-template-columns: 1fr !important; }
     .settings-panel { grid-template-columns: 1fr !important; }
     #topbar { padding: 8px 12px; }
@@ -1358,7 +1358,143 @@ html.ui-modal-open { overflow: hidden; }
     }
 }
 
+/* ==========================================================================
+   Manual Content Ordering & Responsive Tables / Dashboard (v3.5–v3.8)
+   ========================================================================== */
+.content-order-cell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.content-order-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    color: var(--text-muted);
+    cursor: grab;
+    user-select: none;
+    border-radius: 4px;
+}
+
+.content-order-handle:active {
+    cursor: grabbing;
+}
+
+.content-order-arrows {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.content-order-up,
+.content-order-down {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.content-order-up:hover,
+.content-order-down:hover {
+    color: var(--text-main);
+    border-color: var(--primary, #3b82f6);
+}
+
+tr.is-order-dragging {
+    opacity: .45;
+}
+
+.dashboard-layout {
+    min-width: 0;
+}
+
+.dashboard-layout > * {
+    min-width: 0;
+}
+
+.dashboard-recent-table td,
+.dashboard-recent-table th {
+    vertical-align: middle;
+}
+
+@media (max-width: 1366px) {
+    table.pro-table.content-table {
+        min-width: 0;
+    }
+    .content-table th { padding: 10px 12px; }
+    .content-table td { padding: 12px; }
+    .content-table .col-actions .btn { padding: 4px 7px; }
+}
+
+@media (max-width: 1200px) {
+    .content-table .col-author { display: none; }
+}
+
+@media (max-width: 1100px) {
+    .content-table .col-image,
+    .content-table .col-updated { display: none; }
+}
+
+@media (max-width: 1024px) {
+    .content-table .col-type,
+    .content-table .col-lang { display: none; }
+}
+
+@media (max-width: 900px) {
+    table.pro-table.content-table,
+    table.pro-table.dashboard-recent-table {
+        min-width: 0;
+    }
+    .content-table th,
+    .content-table td { padding: 10px; }
+}
+
+@media (max-width: 640px) {
+    .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+    .dashboard-layout .card {
+        padding: 16px;
+    }
+    .dashboard-recent-table .col-type,
+    .dashboard-recent-table .col-updated,
+    .content-table .col-type,
+    .content-table .col-lang,
+    .content-table .col-updated,
+    .content-table .col-categories {
+        display: none;
+    }
+    .content-table th,
+    .content-table td,
+    .dashboard-recent-table th,
+    .dashboard-recent-table td {
+        padding: 8px 6px;
+    }
+    .content-table .col-reorder { width: 48px !important; }
+    .content-table .content-order-handle { display: none; }
+}
+
 @media (max-width: 360px) {
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+    .dashboard-recent-table .col-status {
+        display: none;
+    }
     [style*="grid-template-columns: repeat(auto-fill, minmax(230px, 1fr))"] {
         grid-template-columns: 1fr !important;
     }

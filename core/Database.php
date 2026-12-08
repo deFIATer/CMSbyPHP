@@ -453,8 +453,13 @@ final class Database {
         self::ensureColumn($db, 'users', 'totp_secret', 'TEXT');
         self::ensureColumn($db, 'users', 'totp_enabled', 'INTEGER NOT NULL DEFAULT 0');
         self::ensureColumn($db, 'users', 'admin_theme', "TEXT NOT NULL DEFAULT 'auto'");
+        self::ensureColumn($db, 'login_attempts', 'username', 'TEXT');
+        self::ensureColumn($db, 'login_attempts', 'user_agent', 'TEXT');
+        self::ensureColumn($db, 'login_attempts', 'outcome', "TEXT NOT NULL DEFAULT 'failed'");
+        self::ensureColumn($db, 'login_attempts', 'resolved_at', 'DATETIME');
         self::ensureColumn($db, 'pages', 'deleted_at', 'DATETIME');
         self::ensureColumn($db, 'pages', 'published_at', 'DATETIME');
+        self::ensureColumn($db, 'pages', 'sort_order', 'INTEGER NOT NULL DEFAULT 0');
         self::ensureColumn($db, 'categories', 'parent_id', 'INTEGER NOT NULL DEFAULT 0');
         self::ensureColumn($db, 'media', 'webp_path', 'TEXT');
         self::ensureColumn($db, 'media', 'alt_text', 'TEXT');
@@ -462,7 +467,9 @@ final class Database {
 
         try {
             $db->exec("CREATE INDEX IF NOT EXISTS idx_pages_deleted ON pages(deleted_at)");
+            $db->exec("CREATE INDEX IF NOT EXISTS idx_pages_type_parent_sort ON pages(type, parent_id, sort_order)");
             $db->exec("CREATE INDEX IF NOT EXISTS idx_categories_parent ON categories(parent_id)");
+            $db->exec("CREATE INDEX IF NOT EXISTS idx_login_attempts_ip_user_time ON login_attempts(ip_address, username, attempted_at)");
             $db->exec("CREATE TABLE IF NOT EXISTS plugins (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 folder TEXT UNIQUE NOT NULL,
@@ -482,7 +489,9 @@ final class Database {
                 'security_brute_force_enabled' => '1',
                 'security_headers_enabled' => '1',
                 'security_brute_force_max' => '5',
+                'security_brute_force_ip_max' => '30',
                 'security_brute_force_window' => '15',
+                'security_brute_force_exceptions' => '',
                 'security_2fa_enabled' => '0',
                 'trash_retention_days' => '30',
                 'cache_enabled' => '0',

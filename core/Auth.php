@@ -42,10 +42,7 @@ final class Auth {
      */
     public static function login(string $identifier, string $password): string {
         $ip = Security::clientIp();
-
-        if (Security::tooManyAttempts($ip)) {
-            return 'locked';
-        }
+        $identifier = trim($identifier);
 
         $db = Database::getConnection();
 
@@ -58,8 +55,14 @@ final class Auth {
         $stmt->execute([':id' => $identifier]);
         $user = $stmt->fetch();
 
+        $subject = $user ? (string)$user['username'] : $identifier;
+
+        if (Security::tooManyAttempts($ip, $subject)) {
+            return 'locked';
+        }
+
         if ($user && password_verify($password, $user['password_hash'])) {
-            Security::clearAttempts($ip);
+            Security::clearAttempts($ip, $subject);
 
             // Second factor required: park a short-lived pending state.
             if ((int)($user['totp_enabled'] ?? 0) === 1 && !empty($user['totp_secret'])) {
@@ -72,7 +75,7 @@ final class Auth {
             return 'ok';
         }
 
-        Security::recordFailedAttempt($ip);
+        Security::recordFailedAttempt($ip, $subject, (string)($_SERVER['HTTP_USER_AGENT'] ?? ''));
         return 'fail';
     }
 

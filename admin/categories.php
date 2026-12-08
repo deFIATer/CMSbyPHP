@@ -27,10 +27,7 @@ $form = ['id' => 0, 'name' => '', 'slug' => '', 'description' => '', 'parent_id'
  */
 function categorySlugify(string $value): string
 {
-    // Transliterate Polish characters for cleaner slugs
-    $plMap = ['ą'=>'a','ć'=>'c','ę'=>'e','ł'=>'l','ń'=>'n','ó'=>'o','ś'=>'s','ź'=>'z','ż'=>'z','Ą'=>'a','Ć'=>'c','Ę'=>'e','Ł'=>'l','Ń'=>'n','Ó'=>'o','Ś'=>'s','Ź'=>'z','Ż'=>'z'];
-    $clean = strtr($value, $plMap);
-    return strtolower(trim((string) preg_replace('/[^A-Za-z0-9-]+/', '-', $clean), '-'));
+    return \Core\Slug::slugify($value);
 }
 
 // Handle create / update

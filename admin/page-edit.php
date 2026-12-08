@@ -208,9 +208,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($slug === '') {
-        $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $title), '-'));
+        $slug = \Core\Slug::slugify($title);
     } else {
-        $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $slug), '-'));
+        $slug = \Core\Slug::slugify($slug);
     }
 
     // Capture pre-save public paths so slug / parent changes can create 301s.
@@ -270,7 +270,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($tagsInput !== '') {
             $tagList = array_unique(array_filter(array_map('trim', explode(',', $tagsInput))));
             foreach ($tagList as $rawTag) {
-                $tagSlug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $rawTag), '-'));
+                $tagSlug = \Core\Slug::slugify($rawTag);
                 if ($tagSlug === '') continue;
 
                 $tagCheck = $db->prepare("SELECT id FROM tags WHERE slug = :s LIMIT 1");

@@ -183,6 +183,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'site_description'       => trim($_POST['site_description'] ?? ''),
             'site_url'               => trim($_POST['site_url'] ?? ''),
             'posts_per_page'         => (string)max(1, (int)($_POST['posts_per_page'] ?? 6)),
+            'manual_content_order'   => isset($_POST['manual_content_order']) ? '1' : '0',
             'active_theme'           => basename(trim($_POST['active_theme'] ?? 'default')),
             'homepage_type'          => in_array($_POST['homepage_type'] ?? '', ['page', 'posts'], true) ? $_POST['homepage_type'] : 'page',
             'homepage_page_id'       => (string)(int)($_POST['homepage_page_id'] ?? 0),
@@ -209,6 +210,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'custom_footer_scripts'  => trim($_POST['custom_footer_scripts'] ?? ''),
             'security_brute_force_enabled' => isset($_POST['security_brute_force_enabled']) ? '1' : '0',
             'security_brute_force_max'     => (string)max(1, (int)($_POST['security_brute_force_max'] ?? 5)),
+            'security_brute_force_ip_max'  => (string)max(1, (int)($_POST['security_brute_force_ip_max'] ?? 30)),
             'security_brute_force_window'  => (string)max(1, (int)($_POST['security_brute_force_window'] ?? 15)),
             'security_headers_enabled'     => isset($_POST['security_headers_enabled']) ? '1' : '0',
             'security_2fa_enabled'         => isset($_POST['security_2fa_enabled']) ? '1' : '0',
@@ -782,6 +784,23 @@ require_once __DIR__ . '/views/header.php';
             </div>
         </div>
 
+        <!-- Manual content ordering -->
+        <div class="card settings-panel" data-tab="content">
+            <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px; color: var(--text-main);">
+                <?= _e('Content Ordering') ?>
+            </h3>
+
+            <div class="form-group" style="padding: 14px; background: var(--bg-subtle); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); margin-bottom: 0;">
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; color: var(--text-main);">
+                    <input type="checkbox" name="manual_content_order" value="1" <?= Router::getOption('manual_content_order', '0') === '1' ? 'checked' : '' ?>>
+                    <?= _e('Enable manual ordering for posts and pages') ?>
+                </label>
+                <p style="font-size: 12px; color: var(--text-muted); margin: 6px 0 0; line-height: 1.5;">
+                    <?= _e('When enabled, drag posts and pages in the Content list to set their order in theme loops. Posts are ordered separately from pages; pages are reordered within their sibling group. Turning this off restores the default date-based order.') ?>
+                </p>
+            </div>
+        </div>
+
         <!-- Content revisions / version history -->
         <div class="card settings-panel" data-tab="content">
             <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px; color: var(--text-main);">
@@ -849,17 +868,29 @@ require_once __DIR__ . '/views/header.php';
 
             <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-main);">
                 <input type="checkbox" name="security_brute_force_enabled" value="1" <?= Router::getOption('security_brute_force_enabled', '1') === '1' ? 'checked' : '' ?>>
-                <?= _e('Brute-Force protection (limit failed sign-in attempts per IP)') ?>
+                <?= _e('Brute-Force protection (limit failed sign-in attempts per account and per IP)') ?>
             </label>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0 16px 0;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin: 14px 0 16px 0;">
                 <div class="form-group" style="margin: 0;">
-                    <label class="form-label" for="security_brute_force_max"><?= _e('Max failed attempts') ?></label>
+                    <label class="form-label" for="security_brute_force_max"><?= _e('Max failed attempts per account') ?></label>
                     <input class="form-control" type="number" min="1" id="security_brute_force_max" name="security_brute_force_max" value="<?= (int)Router::getOption('security_brute_force_max', '5') ?>">
+                </div>
+                <div class="form-group" style="margin: 0;">
+                    <label class="form-label" for="security_brute_force_ip_max"><?= _e('Max failed attempts per IP (all accounts)') ?></label>
+                    <input class="form-control" type="number" min="1" id="security_brute_force_ip_max" name="security_brute_force_ip_max" value="<?= (int)Router::getOption('security_brute_force_ip_max', '30') ?>">
                 </div>
                 <div class="form-group" style="margin: 0;">
                     <label class="form-label" for="security_brute_force_window"><?= _e('Detection window (minutes)') ?></label>
                     <input class="form-control" type="number" min="1" id="security_brute_force_window" name="security_brute_force_window" value="<?= (int)Router::getOption('security_brute_force_window', '15') ?>">
                 </div>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 14px; margin-bottom: 16px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-subtle, #f8fafc);">
+                <div>
+                    <strong style="display: block; font-size: 13px; color: var(--text-main); margin-bottom: 3px;"><?= _e('Security log and IP exceptions') ?></strong>
+                    <span style="font-size: 12px; color: var(--text-muted);"><?= _e('Review failed sign-ins, unblock an account or IP, and manage trusted IP addresses.') ?></span>
+                </div>
+                <a href="security.php" class="btn btn-secondary" style="white-space: nowrap;"><?= _e('Open security log') ?> &rarr;</a>
             </div>
 
             <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-main); margin-bottom: 12px;">

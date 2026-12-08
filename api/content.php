@@ -67,9 +67,9 @@ $featuredImage = trim((string)($inputData['featured_image'] ?? ''));
 $metaTitle = trim((string)($inputData['meta_title'] ?? ''));
 $metaDescription = trim((string)($inputData['meta_description'] ?? ''));
 
-$slug = trim((string)($inputData['slug'] ?? ''));
+$slug = \Core\Slug::slugify((string)($inputData['slug'] ?? ''));
 if ($slug === '') {
-    $slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $title), '-'));
+    $slug = \Core\Slug::slugify($title);
 }
 
 $checkStmt = $db->prepare("SELECT COUNT(*) FROM pages WHERE slug = :slug AND lang = :lang");

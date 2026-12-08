@@ -271,8 +271,11 @@ if ($currentLang !== 'all') {
     $params[':lng'] = $currentLang;
 }
 
+$canReorder = class_exists(\Core\ContentOrder::class) && \Core\ContentOrder::isEnabled() && !$isTrashView;
 $whereClause = implode(" AND ", $conditions);
-$orderClause = $isTrashView ? "p.deleted_at DESC" : "p.parent_id ASC, p.id ASC";
+$orderClause = $isTrashView
+    ? "p.deleted_at DESC"
+    : ($canReorder ? "p.parent_id ASC, p.sort_order ASC, p.id ASC" : "p.parent_id ASC, p.id ASC");
 
 $sql = "
     SELECT p.*, u.username as author_name 
@@ -447,25 +450,29 @@ require_once __DIR__ . '/views/header.php';
     <button type="button" class="btn btn-secondary" style="padding: 6px 10px; font-size: 13px;" onclick="clearBulkSelection();"><?= _e('Clear selection') ?></button>
 </div>
 
+<?php $colCount = 7 + ($canReorder ? 1 : 0); ?>
 <div class="table-container">
-    <table class="pro-table">
+    <table class="pro-table content-table">
         <thead>
             <tr>
-                <th style="width: 36px; text-align: center;">
+                <th class="col-check" style="width: 36px; text-align: center;">
                     <input type="checkbox" id="select-all" style="cursor: pointer;">
                 </th>
-                <th style="width: 54px;"><?= _e('Image') ?></th>
-                <th><?= _e('Title & Route') ?></th>
-                <th style="width: 140px;"><?= _e('Author') ?></th>
-                <th style="width: 90px; text-align: center;"><?= _e('Status') ?></th>
-                <th style="width: 130px;"><?= $isTrashView ? _e('Date Deleted') : _e('Date') ?></th>
-                <th style="text-align: right; width: 140px;"><?= _e('Actions') ?></th>
+                <?php if ($canReorder): ?>
+                    <th class="col-reorder" style="width: 56px; text-align: center;" title="<?= _e('Drag to reorder') ?>"><?= _e('Order') ?></th>
+                <?php endif; ?>
+                <th class="col-image" style="width: 54px;"><?= _e('Image') ?></th>
+                <th class="col-title"><?= _e('Title & Route') ?></th>
+                <th class="col-author" style="width: 140px;"><?= _e('Author') ?></th>
+                <th class="col-status" style="width: 90px; text-align: center;"><?= _e('Status') ?></th>
+                <th class="col-updated" style="width: 130px;"><?= $isTrashView ? _e('Date Deleted') : _e('Date') ?></th>
+                <th class="col-actions" style="text-align: right; width: 140px;"><?= _e('Actions') ?></th>
             </tr>
         </thead>
-        <tbody>
+        <tbody id="pages-tree-body">
             <?php if (empty($pages)): ?>
                 <tr>
-                    <td colspan="7" style="text-align: center; padding: 48px; color: var(--text-muted);">
+                    <td colspan="<?= $colCount ?>" style="text-align: center; padding: 48px; color: var(--text-muted);">
                         <?php if ($isTrashView): ?>
                             <?= _e('No pages in the Trash.') ?>
                         <?php else: ?>
@@ -487,13 +494,24 @@ require_once __DIR__ . '/views/header.php';
                     $restoreUrl = "pages.php?restore={$page['id']}&csrf=" . Security::generateCsrfToken() . '&lang=' . urlencode($currentLang);
                     $deletePermUrl = "pages.php?delete_permanent={$page['id']}&csrf=" . Security::generateCsrfToken() . '&lang=' . urlencode($currentLang);
                 ?>
-                    <tr style="<?= $isTrashView ? 'opacity: 0.85;' : '' ?>">
-                        <td style="text-align: center;">
+                    <tr class="page-tree-row" data-id="<?= (int)$page['id'] ?>" data-parent-id="<?= (int)($page['parent_id'] ?? 0) ?>" data-depth="<?= $isChild ? 1 : 0 ?>" style="<?= $isTrashView ? 'opacity: 0.85;' : '' ?>">
+                        <td class="col-check" style="text-align: center;">
                             <input type="checkbox" name="ids[]" value="<?= (int)$page['id'] ?>" class="row-select" style="cursor: pointer;">
                         </td>
+                        <?php if ($canReorder): ?>
+                            <td class="col-reorder" style="text-align: center; vertical-align: middle;">
+                                <div class="content-order-cell">
+                                    <span class="content-order-handle" draggable="true" title="<?= _e('Drag to reorder') ?>">&#x2630;</span>
+                                    <span class="content-order-arrows">
+                                        <button type="button" class="content-order-up" title="<?= _e('Move up') ?>">&#9650;</button>
+                                        <button type="button" class="content-order-down" title="<?= _e('Move down') ?>">&#9660;</button>
+                                    </span>
+                                </div>
+                            </td>
+                        <?php endif; ?>
 
                         <!-- Thumbnail -->
-                        <td>
+                        <td class="col-image">
                             <?php if (!empty($page['featured_image'])): ?>
                                 <img src="<?= htmlspecialchars(resolve_media_url($page['featured_image']), ENT_QUOTES, 'UTF-8') ?>" 
                                      alt="" 
@@ -567,7 +585,7 @@ require_once __DIR__ . '/views/header.php';
                         </td>
 
                         <!-- Date -->
-                        <td style="font-size: 12px; color: var(--text-muted); white-space: nowrap;">
+                        <td class="col-updated" style="font-size: 12px; color: var(--text-muted); white-space: nowrap;">
                             <?php if ($isTrashView && !empty($page['deleted_at'])): ?>
                                 <?= date('d.m.Y H:i', strtotime($page['deleted_at'])) ?>
                             <?php else: ?>
@@ -576,7 +594,7 @@ require_once __DIR__ . '/views/header.php';
                         </td>
 
                         <!-- Actions -->
-                        <td style="text-align: right; white-space: nowrap;">
+                        <td class="col-actions" style="text-align: right; white-space: nowrap;">
                             <div style="display: inline-flex; gap: 4px; align-items: center;">
                                 <?php if ($isTrashView): ?>
                                     <a href="<?= htmlspecialchars($restoreUrl, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px;" title="<?= _e('Restore Page') ?>">
@@ -724,5 +742,15 @@ deleteModal.addEventListener('click', (e) => {
     if (e.target === deleteModal) closeDeleteModal();
 });
 </script>
+
+<?php if ($canReorder): ?>
+<script type="application/json" id="content-order-config"><?= json_encode([
+    'endpoint' => 'reorder.php',
+    'csrf'     => Security::generateCsrfToken(),
+    'type'     => 'page',
+    'error'    => __('Could not save the new order.'),
+], JSON_UNESCAPED_UNICODE) ?></script>
+<script src="assets/js/content-order.js?v=<?= (int) @filemtime(__DIR__ . '/assets/js/content-order.js') ?>"></script>
+<?php endif; ?>
 
 <?php require_once __DIR__ . '/views/footer.php'; ?>

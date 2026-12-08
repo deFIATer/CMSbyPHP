@@ -38,10 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $catId = (int)($_POST['category_id'] ?? 0);
 
         if ($draftTitle !== '') {
-            // Transliterate Polish characters for cleaner slugs
-            $plMap = ['ą'=>'a','ć'=>'c','ę'=>'e','ł'=>'l','ń'=>'n','ó'=>'o','ś'=>'s','ź'=>'z','ż'=>'z','Ą'=>'a','Ć'=>'c','Ę'=>'e','Ł'=>'l','Ń'=>'n','Ó'=>'o','Ś'=>'s','Ź'=>'z','Ż'=>'z'];
-            $cleanTitle = strtr($draftTitle, $plMap);
-            $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $cleanTitle), '-'));
+            $slug = \Core\Slug::slugify($draftTitle);
 
             $stmt = $db->prepare("INSERT INTO pages (title, slug, content, type, status, lang, translation_group, author_id) VALUES (:t, :s, :c, 'post', 'draft', :l, :g, :a)");
             $stmt->execute([
@@ -281,35 +278,35 @@ $healthOk = count($healthRows) - count($healthIssues);
             </div>
 
             <div class="table-container" style="border: none; box-shadow: none;">
-                <table class="pro-table">
+                <table class="pro-table dashboard-recent-table">
                     <thead>
                         <tr>
-                            <th>Tytuł</th>
-                            <th>Typ</th>
-                            <th>Status</th>
-                            <th>Zaktualizowano</th>
-                            <th style="text-align: right;">Akcja</th>
+                            <th class="col-title">Tytuł</th>
+                            <th class="col-type">Typ</th>
+                            <th class="col-status">Status</th>
+                            <th class="col-updated">Zaktualizowano</th>
+                            <th class="col-action" style="text-align: right;">Akcja</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($recentContent as $rc): ?>
                             <tr>
-                                <td>
+                                <td class="col-title">
                                     <strong><a href="page-edit.php?id=<?= $rc['id'] ?>" style="color: var(--text-main); text-decoration: none;"><?= Security::sanitize($rc['title']) ?></a></strong>
                                     <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">/<?= Security::sanitize($rc['slug']) ?></div>
                                 </td>
-                                <td>
+                                <td class="col-type">
                                     <span class="badge" style="background: var(--bg-subtle); color: var(--text-muted); font-size: 11px; border: 1px solid var(--border-subtle);">
                                         <?= $rc['type'] === 'post' ? 'Wpis' : 'Strona' ?>
                                     </span>
                                 </td>
-                                <td>
+                                <td class="col-status">
                                     <span class="badge <?= $rc['status'] === 'published' ? 'badge-success' : 'badge-warning' ?>" style="font-size: 11px;">
                                         <?= $rc['status'] === 'published' ? 'Opublikowany' : 'Szkic' ?>
                                     </span>
                                 </td>
-                                <td style="font-size: 12px; color: var(--text-muted);"><?= date('d.m H:i', strtotime($rc['updated_at'])) ?></td>
-                                <td style="text-align: right;">
+                                <td class="col-updated" style="font-size: 12px; color: var(--text-muted);"><?= date('d.m H:i', strtotime($rc['updated_at'])) ?></td>
+                                <td class="col-action" style="text-align: right;">
                                     <a href="page-edit.php?id=<?= $rc['id'] ?>" class="btn btn-secondary" style="padding: 3px 8px; font-size: 11px;">Edytuj</a>
                                 </td>
                             </tr>

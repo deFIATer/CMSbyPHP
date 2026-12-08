@@ -258,7 +258,7 @@ final class Revisions
         if (($rev['type'] ?? '') === 'post' && !empty($rev['tags'])) {
             $tagList = array_unique(array_filter(array_map('trim', explode(',', (string) $rev['tags']))));
             foreach ($tagList as $rawTag) {
-                $tagSlug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $rawTag), '-'));
+                $tagSlug = Slug::slugify($rawTag);
                 if ($tagSlug === '') {
                     continue;
                 }

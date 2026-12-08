@@ -290,8 +290,12 @@ require_once __DIR__ . '/views/header.php';
 
                 <!-- Preview Area -->
                 <div style="width: 100%; height: 145px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
-                    <?php if ($isImage && !$isPrivate): ?>
-                        <img src="<?= htmlspecialchars($accessUrl, ENT_QUOTES, 'UTF-8') ?>" alt="<?= Security::sanitize($item['filename']) ?>" style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain;">
+                    <?php if ($isImage && !$isPrivate):
+                        $imgPhysical = dirname(__DIR__) . '/' . ltrim((string)$item['filepath'], '/');
+                        $imgVer = is_file($imgPhysical) ? (int)@filemtime($imgPhysical) : 0;
+                        $imgThumbUrl = $accessUrl . ($imgVer > 0 ? ((str_contains($accessUrl, '?') ? '&' : '?') . 'v=' . $imgVer) : '');
+                    ?>
+                        <img id="media-thumb-<?= (int)$item['id'] ?>" src="<?= htmlspecialchars($imgThumbUrl, ENT_QUOTES, 'UTF-8') ?>" alt="<?= Security::sanitize($item['filename']) ?>" style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain;">
                     <?php elseif ($category['type'] === 'video'): ?>
                         <div style="text-align: center; color: var(--primary);">
                             <div style="width: 50px; height: 50px; border-radius: 50%; background: rgba(59, 130, 246, 0.15); display: flex; align-items: center; justify-content: center; margin: 0 auto 6px;">
@@ -347,8 +351,8 @@ require_once __DIR__ . '/views/header.php';
 
                         <!-- Secondary Row: Edit Image & Delete -->
                         <div style="display: flex; gap: 6px; justify-content: space-between; align-items: center;">
-                            <?php if ($isImage && !$isPrivate): ?>
-                                <button type="button" class="btn btn-secondary" style="padding: 3px 8px; font-size: 10.5px;" onclick="openImageEditor('<?= htmlspecialchars($accessUrl, ENT_QUOTES, 'UTF-8') ?>', '<?= Security::sanitize($item['filename']) ?>')">
+                            <?php if ($isImage && !$isPrivate && ($item['mime_type'] ?? '') !== 'image/svg+xml'): ?>
+                                <button type="button" class="btn btn-secondary" style="padding: 3px 8px; font-size: 10.5px;" onclick="openImageEditor(<?= (int)$item['id'] ?>, '<?= htmlspecialchars($imgThumbUrl ?? $accessUrl, ENT_QUOTES, 'UTF-8') ?>', '<?= htmlspecialchars(addslashes($item['filename']), ENT_QUOTES, 'UTF-8') ?>')">
                                     ✏️ <?= _e('Edit') ?>
                                 </button>
                             <?php else: ?>
@@ -457,35 +461,48 @@ require_once __DIR__ . '/views/header.php';
     </div>
 </div>
 
-<!-- Modal: Canvas Image Editor -->
-<div id="image-editor-modal" style="display: none; position: fixed; inset: 0; background: var(--modal-overlay); z-index: 1000; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px);">
-    <div style="background: var(--modal-bg); border-radius: var(--radius-md); max-width: 900px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-md); border: 1px solid var(--border-subtle);">
-        <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface);">
-            <h3 style="font-size: 16px; font-weight: 700; margin: 0; color: var(--text-main);"><?= _e('Canvas Image Editor') ?></h3>
-            <button type="button" onclick="closeImageEditor()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted);">&times;</button>
+<!-- Cropper.js (lokalne pliki vendor, bez CDN) -->
+<link rel="stylesheet" href="assets/vendor/cropperjs/cropper.min.css?v=<?= (int) @filemtime(__DIR__ . '/assets/vendor/cropperjs/cropper.min.css') ?>">
+<script src="assets/vendor/cropperjs/cropper.min.js?v=<?= (int) @filemtime(__DIR__ . '/assets/vendor/cropperjs/cropper.min.js') ?>"></script>
+
+<!-- Modal: Nowoczesny Edytor Zdjęć (Cropper.js + transformacje serwerowe) -->
+<div id="image-editor-modal" style="display: none; position: fixed; inset: 0; background: var(--modal-overlay, rgba(15,23,42,0.78)); z-index: 1000; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(5px);">
+    <div style="background: var(--modal-bg, var(--bg-card)); border-radius: var(--radius-md); max-width: 960px; width: 100%; max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-md); border: 1px solid var(--border-subtle);">
+        <div style="padding: 14px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface);">
+            <div>
+                <h3 style="font-size: 16px; font-weight: 700; margin: 0; color: var(--text-main);">✂️ <?= _e('Image Editor') ?></h3>
+                <span id="editor-filename-label" style="font-size: 11px; color: var(--text-muted);"></span>
+            </div>
+            <button type="button" onclick="closeImageEditor()" style="background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-muted); line-height: 1;">&times;</button>
         </div>
 
-        <div style="padding: 14px 20px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-subtle); display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-            <button type="button" class="btn btn-secondary" onclick="rotateImage(90)"><?= _e('Rotate 90°') ?></button>
-            <button type="button" class="btn btn-secondary" onclick="flipImage('h')"><?= _e('Flip Horizontal') ?></button>
-            <button type="button" class="btn btn-secondary" onclick="flipImage('v')"><?= _e('Flip Vertical') ?></button>
-            <select id="aspect-ratio-selector" class="form-control" style="width: auto; padding: 6px 12px; font-size: 13px;" onchange="applyAspectCrop(this.value)">
-                <option value="free"><?= _e('Original Ratio') ?></option>
+        <div style="padding: 12px 20px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-subtle); display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <button type="button" class="btn btn-secondary" style="padding: 6px 10px; font-size: 12px;" onclick="cropperRotate(-90)" title="<?= _e('Rotate Left 90°') ?>">↺ -90°</button>
+            <button type="button" class="btn btn-secondary" style="padding: 6px 10px; font-size: 12px;" onclick="cropperRotate(90)" title="<?= _e('Rotate Right 90°') ?>">↻ +90°</button>
+            <button type="button" class="btn btn-secondary" style="padding: 6px 10px; font-size: 12px;" onclick="cropperFlip('h')"><?= _e('Flip Horizontal') ?></button>
+            <button type="button" class="btn btn-secondary" style="padding: 6px 10px; font-size: 12px;" onclick="cropperFlip('v')"><?= _e('Flip Vertical') ?></button>
+            <button type="button" class="btn btn-secondary" style="padding: 6px 10px; font-size: 12px;" onclick="cropperZoom(0.15)" title="Zoom +">🔍+</button>
+            <button type="button" class="btn btn-secondary" style="padding: 6px 10px; font-size: 12px;" onclick="cropperZoom(-0.15)" title="Zoom -">🔍-</button>
+            <select id="aspect-ratio-selector" class="form-control" style="width: auto; padding: 6px 10px; font-size: 12px;" onchange="applyAspectCrop(this.value)">
+                <option value="free"><?= _e('Free ratio') ?></option>
                 <option value="16:9">16:9 (<?= _e('Landscape') ?>)</option>
                 <option value="4:3">4:3 (<?= _e('Standard') ?>)</option>
+                <option value="3:2">3:2</option>
                 <option value="1:1">1:1 (<?= _e('Square') ?>)</option>
             </select>
+            <button type="button" class="btn btn-secondary" style="padding: 6px 10px; font-size: 12px; margin-left: auto;" onclick="cropperReset()">↺ <?= _e('Reset') ?></button>
         </div>
 
-        <div style="padding: 20px; overflow: auto; flex-grow: 1; display: flex; justify-content: center; align-items: center; background: var(--bg-main);">
-            <canvas id="editor-canvas" style="max-width: 100%; max-height: 55vh; box-shadow: 0 4px 12px rgba(0,0,0,0.4);"></canvas>
+        <div style="padding: 16px; overflow: hidden; flex-grow: 1; display: flex; justify-content: center; align-items: center; background: #0f172a; min-height: 320px; max-height: 58vh;">
+            <img id="editor-cropper-image" src="" alt="" style="max-width: 100%; max-height: 54vh; display: block;">
         </div>
 
-        <div style="padding: 16px 20px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface);">
-            <span id="canvas-resolution" style="font-size: 12px; color: var(--text-muted);"></span>
-            <div style="display: flex; gap: 10px;">
+        <div style="padding: 14px 20px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: var(--bg-surface);">
+            <span id="canvas-resolution" style="font-size: 12px; color: var(--text-muted); font-family: monospace;"></span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                 <button type="button" class="btn btn-secondary" onclick="closeImageEditor()"><?= _e('Cancel') ?></button>
-                <button type="button" id="save-canvas-btn" class="btn btn-primary" onclick="saveEditedImage()"><?= _e('Save as New Image') ?></button>
+                <button type="button" id="save-copy-btn" class="btn btn-secondary" onclick="saveEditedImage('copy')"><?= _e('Save as Copy') ?></button>
+                <button type="button" id="save-overwrite-btn" class="btn btn-primary" onclick="saveEditedImage('overwrite')"><?= _e('Save Changes') ?></button>
             </div>
         </div>
     </div>
@@ -947,116 +964,161 @@ deleteModal.addEventListener('click', (e) => {
 });
 
 // -------------------------------------------------------------------------
-// Canvas Image Editor
+// Cropper.js Image Editor (server-side transforms)
 // -------------------------------------------------------------------------
 const editorModal = document.getElementById('image-editor-modal');
-const canvas = document.getElementById('editor-canvas');
-const ctx = canvas.getContext('2d');
 const resIndicator = document.getElementById('canvas-resolution');
-let originalImg = new Image();
-let currentAngle = 0;
-let scaleH = 1;
-let scaleV = 1;
-let activeFilename = 'edited.jpg';
+const editorImgEl = document.getElementById('editor-cropper-image');
+const editorFilenameLabel = document.getElementById('editor-filename-label');
+let cropperInstance = null;
+let activeMediaId = 0;
+let activeFilename = '';
+let currentRotation = 0;
+let currentScaleX = 1;
+let currentScaleY = 1;
 
-function openImageEditor(imageUrl, filename) {
+function openImageEditor(mediaId, imageUrl, filename) {
+    activeMediaId = mediaId;
     activeFilename = filename;
-    originalImg.crossOrigin = 'anonymous';
-    originalImg.src = imageUrl;
-    originalImg.onload = () => {
-        currentAngle = 0;
-        scaleH = 1;
-        scaleV = 1;
-        document.getElementById('aspect-ratio-selector').value = 'free';
-        renderCanvas();
-        editorModal.style.display = 'flex';
+    currentRotation = 0;
+    currentScaleX = 1;
+    currentScaleY = 1;
+    if (editorFilenameLabel) editorFilenameLabel.textContent = filename;
+    document.getElementById('aspect-ratio-selector').value = 'free';
+
+    if (cropperInstance) {
+        cropperInstance.destroy();
+        cropperInstance = null;
+    }
+
+    // Fresh URL with cache-busting timestamp
+    const sep = imageUrl.includes('?') ? '&' : '?';
+    editorImgEl.src = imageUrl + sep + '_t=' + Date.now();
+    editorModal.style.display = 'flex';
+
+    editorImgEl.onload = () => {
+        if (typeof Cropper === 'undefined') {
+            UI.alert({ title: '<?= _e('Error') ?>', message: 'Cropper.js nie został załadowany.', danger: true });
+            return;
+        }
+        cropperInstance = new Cropper(editorImgEl, {
+            viewMode: 1,
+            autoCropArea: 1,
+            responsive: true,
+            background: true,
+            checkOrientation: true,
+            crop(event) {
+                const w = Math.max(1, Math.round(event.detail.width || 0));
+                const h = Math.max(1, Math.round(event.detail.height || 0));
+                resIndicator.textContent = `${w} × ${h} px`;
+            }
+        });
     };
 }
 
 function closeImageEditor() {
     editorModal.style.display = 'none';
+    if (cropperInstance) {
+        cropperInstance.destroy();
+        cropperInstance = null;
+    }
 }
 
-function renderCanvas() {
-    const isRotated = currentAngle % 180 !== 0;
-    const w = isRotated ? originalImg.naturalHeight : originalImg.naturalWidth;
-    const h = isRotated ? originalImg.naturalWidth : originalImg.naturalHeight;
-
-    canvas.width = w;
-    canvas.height = h;
-
-    ctx.save();
-    ctx.translate(canvas.width / 2, canvas.height / 2);
-    ctx.rotate((currentAngle * Math.PI) / 180);
-    ctx.scale(scaleH, scaleV);
-    ctx.drawImage(originalImg, -originalImg.naturalWidth / 2, -originalImg.naturalHeight / 2);
-    ctx.restore();
-
-    resIndicator.textContent = `${canvas.width} x ${canvas.height} px`;
+function cropperRotate(deg) {
+    if (!cropperInstance) return;
+    currentRotation = (currentRotation + deg + 360) % 360;
+    cropperInstance.rotate(deg);
 }
 
-function rotateImage(deg) {
-    currentAngle = (currentAngle + deg) % 360;
-    renderCanvas();
+function cropperFlip(axis) {
+    if (!cropperInstance) return;
+    if (axis === 'h') {
+        currentScaleX *= -1;
+        cropperInstance.scaleX(currentScaleX);
+    } else {
+        currentScaleY *= -1;
+        cropperInstance.scaleY(currentScaleY);
+    }
 }
 
-function flipImage(axis) {
-    if (axis === 'h') scaleH *= -1;
-    if (axis === 'v') scaleV *= -1;
-    renderCanvas();
+function cropperZoom(ratio) {
+    if (!cropperInstance) return;
+    cropperInstance.zoom(ratio);
+}
+
+function cropperReset() {
+    if (!cropperInstance) return;
+    currentRotation = 0;
+    currentScaleX = 1;
+    currentScaleY = 1;
+    document.getElementById('aspect-ratio-selector').value = 'free';
+    cropperInstance.setAspectRatio(NaN);
+    cropperInstance.reset();
 }
 
 function applyAspectCrop(ratio) {
+    if (!cropperInstance) return;
     if (ratio === 'free') {
-        renderCanvas();
+        cropperInstance.setAspectRatio(NaN);
         return;
     }
-    renderCanvas();
     const [rw, rh] = ratio.split(':').map(Number);
-    let targetW = canvas.width;
-    let targetH = Math.round(targetW * (rh / rw));
-
-    if (targetH > canvas.height) {
-        targetH = canvas.height;
-        targetW = Math.round(targetH * (rw / rh));
+    if (rw > 0 && rh > 0) {
+        cropperInstance.setAspectRatio(rw / rh);
     }
-
-    const startX = Math.round((canvas.width - targetW) / 2);
-    const startY = Math.round((canvas.height - targetH) / 2);
-
-    const croppedData = ctx.getImageData(startX, startY, targetW, targetH);
-    canvas.width = targetW;
-    canvas.height = targetH;
-    ctx.putImageData(croppedData, 0, 0);
-    resIndicator.textContent = `${canvas.width} x ${canvas.height} px`;
 }
 
-function saveEditedImage() {
-    const saveBtn = document.getElementById('save-canvas-btn');
-    saveBtn.disabled = true;
-    saveBtn.textContent = '<?= _e('Saving...') ?>';
+function saveEditedImage(mode) {
+    if (!cropperInstance || !activeMediaId) return;
 
-    canvas.toBlob((blob) => {
-        const formData = new FormData();
-        formData.append('file', blob, 'edited_' + activeFilename.replace(/\.[^/.]+$/, '.jpg'));
+    const btnCopy = document.getElementById('save-copy-btn');
+    const btnOverwrite = document.getElementById('save-overwrite-btn');
+    const activeBtn = mode === 'copy' ? btnCopy : btnOverwrite;
+    const origLabel = activeBtn.textContent;
 
-        fetch('upload.php', { method: 'POST', body: formData })
+    btnCopy.disabled = true;
+    btnOverwrite.disabled = true;
+    activeBtn.textContent = '<?= _e('Saving...') ?>';
+
+    const data = cropperInstance.getData(true);
+    const formData = new FormData();
+    formData.append('csrf', CSRF_TOKEN);
+    formData.append('media_id', String(activeMediaId));
+    formData.append('mode', mode);
+    formData.append('rotate', String(Math.round(data.rotate || 0)));
+    if ((data.scaleX || 1) < 0) formData.append('flip_x', '1');
+    if ((data.scaleY || 1) < 0) formData.append('flip_y', '1');
+    if (data.width > 0 && data.height > 0) {
+        formData.append('crop[x]', String(Math.max(0, Math.round(data.x))));
+        formData.append('crop[y]', String(Math.max(0, Math.round(data.y))));
+        formData.append('crop[width]', String(Math.round(data.width)));
+        formData.append('crop[height]', String(Math.round(data.height)));
+    }
+    formData.append('quality', '90');
+
+    fetch('media-transform.php', { method: 'POST', body: formData })
         .then(r => r.json())
-        .then(data => {
-            if (data.location) {
-                window.location.reload();
+        .then(res => {
+            if (res.ok) {
+                UI.toast('<?= _e('Image saved successfully.') ?>', 'success');
+                if (mode === 'overwrite' && res.url) {
+                    const thumb = document.getElementById('media-thumb-' + activeMediaId);
+                    if (thumb) thumb.src = res.url;
+                }
+                setTimeout(() => window.location.reload(), 450);
             } else {
-                UI.alert({ title: '<?= _e('Save Error') ?>', message: data.error || 'Failed to save image.', danger: true });
-                saveBtn.disabled = false;
-                saveBtn.textContent = '<?= _e('Save as New Image') ?>';
+                UI.alert({ title: '<?= _e('Save Error') ?>', message: res.message || res.error || 'Failed to save image.', danger: true });
+                btnCopy.disabled = false;
+                btnOverwrite.disabled = false;
+                activeBtn.textContent = origLabel;
             }
         })
         .catch(() => {
-            UI.alert({ title: '<?= _e('Save Error') ?>', message: 'Upload failed due to network error.', danger: true });
-            saveBtn.disabled = false;
-            saveBtn.textContent = '<?= _e('Save as New Image') ?>';
+            UI.alert({ title: '<?= _e('Save Error') ?>', message: '<?= _e('Network error.') ?>', danger: true });
+            btnCopy.disabled = false;
+            btnOverwrite.disabled = false;
+            activeBtn.textContent = origLabel;
         });
-    }, 'image/jpeg', 0.92);
 }
 </script>
 
