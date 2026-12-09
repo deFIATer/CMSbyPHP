@@ -189,12 +189,18 @@ final class Auth {
     }
 
     /**
+     * Validates whether a given role possesses a given capability.
+     */
+    public static function hasRoleCapability(string $role, string $capability): bool {
+        if (!isset(self::$roleCapabilities[$role])) return false;
+        return in_array($capability, self::$roleCapabilities[$role], true);
+    }
+
+    /**
      * Validates whether the currently authenticated user possesses a given capability.
      */
     public static function can(string $capability): bool {
-        $role = self::role();
-        if (!isset(self::$roleCapabilities[$role])) return false;
-        return in_array($capability, self::$roleCapabilities[$role], true);
+        return self::hasRoleCapability(self::role(), $capability);
     }
 
     /**

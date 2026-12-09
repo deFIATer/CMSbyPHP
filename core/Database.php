@@ -301,6 +301,8 @@ final class Database {
             'css_grid_inject_frontend' => '1',
             'css_grid_inject_editor' => '1',
             'css_grid_custom_css' => '',
+            'api_enabled' => '1',
+            'mcp_enabled' => '1',
         ];
 
         $setStmt = $db->prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (:k, :v)");
@@ -517,6 +519,8 @@ final class Database {
                 'css_grid_inject_frontend' => '1',
                 'css_grid_inject_editor' => '1',
                 'css_grid_custom_css' => '',
+                'api_enabled' => '1',
+                'mcp_enabled' => '1',
             ];
             $stmt = $db->prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (:k, :v)");
             foreach ($seed as $k => $v) {

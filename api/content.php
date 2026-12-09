@@ -1,127 +1,77 @@
 <?php
 declare(strict_types=1);
 
-header('Content-Type: application/json; charset=utf-8');
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    header('Access-Control-Allow-Origin: *');
-    header('Access-Control-Allow-Methods: POST, OPTIONS');
-    header('Access-Control-Allow-Headers: Authorization, Content-Type');
-    http_response_code(204);
-    exit;
-}
-
-header('Access-Control-Allow-Origin: *');
-
 require_once __DIR__ . '/../core/bootstrap.php';
-use Core\Database;
-use Core\I18n;
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    echo json_encode(['status' => 'error', 'message' => 'Method not allowed. Use POST.']);
-    exit;
-}
+use Core\ApiAuth;
+use Core\ApiService;
 
-$headers = getallheaders();
-$authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? '';
-
-if (!preg_match('/Bearer\s(\S+)/', $authHeader, $matches)) {
-    http_response_code(401);
-    echo json_encode(['status' => 'error', 'message' => 'Missing or malformed Authorization header. Use format: Bearer <API_KEY>']);
-    exit;
-}
-
-$apiToken = $matches[1];
-$db = Database::getConnection();
-
-$userStmt = $db->prepare("SELECT id, username, role FROM users WHERE api_token = :token LIMIT 1");
-$userStmt->execute([':token' => $apiToken]);
-$authUser = $userStmt->fetch();
-
-if (!$authUser) {
-    http_response_code(401);
-    echo json_encode(['status' => 'error', 'message' => 'Invalid API token.']);
-    exit;
-}
-
-$rawBody = file_get_contents('php://input');
-$inputData = json_decode($rawBody, true);
-if (!is_array($inputData)) {
-    $inputData = $_POST;
-}
-
-$title = trim((string)($inputData['title'] ?? ''));
-if ($title === '') {
-    http_response_code(422);
-    echo json_encode(['status' => 'error', 'message' => 'Validation error: "title" field is required.']);
-    exit;
-}
-
-$content = (string)($inputData['content'] ?? '');
-$type = in_array($inputData['type'] ?? '', ['post', 'page'], true) ? $inputData['type'] : 'post';
-$status = in_array($inputData['status'] ?? '', ['published', 'draft'], true) ? $inputData['status'] : 'published';
-$lang = trim((string)($inputData['lang'] ?? I18n::getDefaultLocale()));
-$translationGroup = trim((string)($inputData['translation_group'] ?? bin2hex(random_bytes(8))));
-$featuredImage = trim((string)($inputData['featured_image'] ?? ''));
-$metaTitle = trim((string)($inputData['meta_title'] ?? ''));
-$metaDescription = trim((string)($inputData['meta_description'] ?? ''));
-
-$slug = \Core\Slug::slugify((string)($inputData['slug'] ?? ''));
-if ($slug === '') {
-    $slug = \Core\Slug::slugify($title);
-}
-
-$checkStmt = $db->prepare("SELECT COUNT(*) FROM pages WHERE slug = :slug AND lang = :lang");
-$checkStmt->execute([':slug' => $slug, ':lang' => $lang]);
-if ((int)$checkStmt->fetchColumn() > 0) {
-    $slug .= '-' . bin2hex(random_bytes(3));
-}
+ApiAuth::handleCorsPreflight('GET, POST, PUT, PATCH, DELETE, OPTIONS');
+$authUser = ApiAuth::authenticate('api_enabled');
+$method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 
 try {
-    $stmt = $db->prepare("
-        INSERT INTO pages (
-            title, slug, content, type, status, lang, 
-            translation_group, featured_image, meta_title, meta_description, author_id
-        ) VALUES (
-            :title, :slug, :content, :type, :status, :lang, 
-            :group_key, :featured_image, :meta_title, :meta_description, :author_id
-        )
-    ");
+    if ($method === 'GET') {
+        $id = isset($_GET['id']) ? (int) $_GET['id'] : null;
+        $slug = isset($_GET['slug']) ? (string) $_GET['slug'] : null;
+        $lang = isset($_GET['lang']) ? (string) $_GET['lang'] : null;
 
-    $stmt->execute([
-        ':title' => $title,
-        ':slug' => $slug,
-        ':content' => $content,
-        ':type' => $type,
-        ':status' => $status,
-        ':lang' => $lang,
-        ':group_key' => $translationGroup,
-        ':featured_image' => $featuredImage,
-        ':meta_title' => $metaTitle,
-        ':meta_description' => $metaDescription,
-        ':author_id' => (int)$authUser['id']
-    ]);
+        if (($id !== null && $id > 0) || ($slug !== null && trim($slug) !== '')) {
+            $entry = ApiService::getPost($id, $slug, $lang);
+            ApiAuth::sendJson(['status' => 'success', 'data' => $entry], 200);
+        }
 
-    $newId = (int)$db->lastInsertId();
+        $result = ApiService::listPosts([
+            'type' => $_GET['type'] ?? 'post',
+            'status' => $_GET['status'] ?? '',
+            'category' => $_GET['category'] ?? '',
+            'lang' => $_GET['lang'] ?? '',
+            'search' => $_GET['search'] ?? '',
+            'include_trashed' => !empty($_GET['include_trashed']),
+            'limit' => $_GET['limit'] ?? 20,
+            'offset' => $_GET['offset'] ?? 0,
+        ]);
 
-    http_response_code(201);
-    echo json_encode([
-        'status' => 'success',
-        'message' => 'Entry created successfully.',
-        'data' => [
-            'id' => $newId,
-            'title' => $title,
-            'slug' => $slug,
-            'url' => ($lang !== I18n::getDefaultLocale() ? '/' . $lang : '') . '/' . ($type === 'post' ? \Core\Router::getPostsPageSlug() . '/' : '') . $slug,
-            'type' => $type,
-            'status' => $status,
-            'lang' => $lang,
-            'translation_group' => $translationGroup,
-            'author' => $authUser['username']
-        ]
-    ]);
-} catch (\PDOException $e) {
-    http_response_code(500);
-    echo json_encode(['status' => 'error', 'message' => 'Database error: ' . $e->getMessage()]);
+        ApiAuth::sendJson(['status' => 'success', 'data' => $result], 200);
+    }
+
+    if ($method === 'POST') {
+        $input = ApiAuth::parseInputBody();
+        $created = ApiService::createPost($input, $authUser);
+        $created['author'] = $authUser['username'];
+
+        ApiAuth::sendJson([
+            'status' => 'success',
+            'message' => 'Entry created successfully.',
+            'data' => $created,
+        ], 201);
+    }
+
+    if ($method === 'PUT' || $method === 'PATCH') {
+        $input = ApiAuth::parseInputBody();
+        $id = (int) ($input['id'] ?? ($_GET['id'] ?? 0));
+        $updated = ApiService::updatePost($id, $input, $authUser);
+
+        ApiAuth::sendJson([
+            'status' => 'success',
+            'message' => 'Entry updated successfully.',
+            'data' => $updated,
+        ], 200);
+    }
+
+    if ($method === 'DELETE') {
+        $input = ApiAuth::parseInputBody();
+        $id = (int) ($_GET['id'] ?? ($input['id'] ?? 0));
+        $force = !empty($_GET['force']) || !empty($input['force']);
+        $deleted = ApiService::deletePost($id, $authUser, $force);
+
+        ApiAuth::sendJson([
+            'status' => 'success',
+            'data' => $deleted,
+        ], 200);
+    }
+
+    ApiAuth::sendError('Method not allowed. Supported: GET, POST, PUT, PATCH, DELETE.', 405, 'method_not_allowed');
+} catch (\Throwable $e) {
+    ApiAuth::sendException($e);
 }

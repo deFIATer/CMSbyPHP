@@ -104,6 +104,10 @@ RedirectMatch 403 ^.*/node_modules/.*$
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Pass Authorization header through to PHP on CGI / FastCGI setups (for Bearer API & MCP auth)
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
     # NOTE: RewriteBase is intentionally NOT set. Apache derives the base path
     # from the directory that contains this .htaccess file, so the CMS works
     # both when installed in the document root (https://domain/) and inside a

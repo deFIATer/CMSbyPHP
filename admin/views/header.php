@@ -47,7 +47,7 @@ $isAppearanceGroup = in_array($currentPage, ['themes.php', 'customize.php', 'men
 $isPluginsGroup = ($currentPage === 'plugins.php');
 $isUsersGroup = in_array($currentPage, ['users.php', 'profile.php'], true);
 $isToolsGroup = in_array($currentPage, ['snippets.php', 'backup.php'], true);
-$isSettingsGroup = in_array($currentPage, ['settings.php', 'security.php', 'languages.php'], true);
+$isSettingsGroup = in_array($currentPage, ['settings.php', 'security.php', 'languages.php', 'api-mcp.php'], true);
 
 // Dynamically compute the admin directory base URL for asset resolution
 $scriptDir = trim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
@@ -278,6 +278,7 @@ unset($_SESSION['admin_theme_reset']);
                         <a href="settings.php" class="nav-sublink <?= $currentPage === 'settings.php' ? 'active' : '' ?>"><?= _e('Settings') ?></a>
                         <a href="security.php" class="nav-sublink <?= $currentPage === 'security.php' ? 'active' : '' ?>"><?= _e('Security') ?></a>
                         <a href="languages.php" class="nav-sublink <?= $currentPage === 'languages.php' ? 'active' : '' ?>"><?= _e('Languages') ?></a>
+                        <a href="api-mcp.php" class="nav-sublink <?= $currentPage === 'api-mcp.php' ? 'active' : '' ?>"><?= _e('MCP & AI API') ?></a>
                     </div>
                 </div>
             <?php endif; ?>

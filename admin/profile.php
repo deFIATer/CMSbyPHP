@@ -210,10 +210,16 @@ require_once __DIR__ . '/views/header.php';
         </form>
 
         <div style="margin-top: 20px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border-subtle); padding-top: 12px;">
-            <strong>Endpoint:</strong>
-            <code style="display: block; background: var(--bg-subtle); color: var(--text-main); padding: 6px; border-radius: 4px; margin-top: 4px; word-break: break-all;">
-                /api/content.php
+            <strong><?= _e('Available Endpoints:') ?></strong>
+            <code style="display: block; background: var(--bg-subtle); color: var(--text-main); padding: 6px; border-radius: 4px; margin-top: 6px; word-break: break-all;">
+                MCP: /api/mcp.php<br>
+                REST: /api/content.php, /api/categories.php, /api/media.php
             </code>
+            <?php if (Auth::can('manage_settings')): ?>
+                <a href="api-mcp.php" class="btn btn-secondary" style="width: 100%; margin-top: 10px; font-size: 12px;">
+                    <?= _e('Open MCP & AI API Configurator') ?> &rarr;
+                </a>
+            <?php endif; ?>
         </div>
     </div>
 </div>
