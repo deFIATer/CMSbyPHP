@@ -269,7 +269,7 @@ if (is_dir($themesDir)) {
 
         // Detect screenshot
         $screenshotUrl = '';
-        foreach (['screenshot.png', 'screenshot.jpg', 'screenshot.jpeg', 'screenshot.webp'] as $sFile) {
+        foreach (['screenshot.png', 'screenshot.jpg', 'screenshot.jpeg', 'screenshot.webp', 'screenshot.svg'] as $sFile) {
             if (file_exists($tDir . '/' . $sFile)) {
                 $screenshotUrl = '../themes/' . $slug . '/' . $sFile . '?v=' . filemtime($tDir . '/' . $sFile);
                 break;

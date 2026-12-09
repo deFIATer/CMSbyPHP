@@ -1,0 +1,90 @@
+{
+    "name": "Czupryniak Hub",
+    "slug": "czupryniak-hub",
+    "version": "1.1.0",
+    "author": "Mateusz Czupryniak",
+    "description": "Minimalistyczny, ultra-szybki motyw wizytówki twórcy i notatnika projektowego (czupryniak.pl) dla CMSbyPHP. Eksponuje projekty (deweloperdane.pl, CMSbyPHP, bigbajt.pl), sekcję notatek oraz dopracowaną wersję mobilną.",
+    "screenshot": "screenshot.png",
+    "files": [
+        "index.php",
+        "header.php",
+        "footer.php",
+        "front-page.php",
+        "archive.php",
+        "single.php",
+        "page.php",
+        "404.php",
+        "partials/post-card.php",
+        "assets/css/style.css",
+        "assets/js/main.js",
+        "screenshot.png"
+    ],
+    "customize": {
+        "sections": [
+            {
+                "id": "branding",
+                "title": "Wygląd i akcent",
+                "priority": 10,
+                "controls": [
+                    {
+                        "id": "hub_accent_color",
+                        "type": "color",
+                        "label": "Kolor akcentu",
+                        "default": "#007aff",
+                        "css_var": "accent-custom",
+                        "priority": 10
+                    },
+                    {
+                        "id": "hub_show_back_to_top",
+                        "type": "checkbox",
+                        "label": "Przycisk powrotu do góry",
+                        "default": "1",
+                        "priority": 20
+                    }
+                ]
+            },
+            {
+                "id": "hero",
+                "title": "Sekcja główna (Hero)",
+                "priority": 15,
+                "controls": [
+                    {
+                        "id": "hub_hero_title",
+                        "type": "text",
+                        "label": "Nagłówek główny",
+                        "default": "Cześć, jestem Mateusz Czupryniak.",
+                        "priority": 20
+                    },
+                    {
+                        "id": "hub_hero_lead",
+                        "type": "textarea",
+                        "label": "Krótki opis",
+                        "default": "Projektuję i koduję własne produkty webowe oraz szybkie strony dla firm. Obecnie rozwijam głównie deweloperdane.pl — platformę automatyzującą raportowanie cen mieszkań do dane.gov.pl.",
+                        "priority": 30
+                    }
+                ]
+            },
+            {
+                "id": "footer",
+                "title": "Stopka i kontakt",
+                "priority": 20,
+                "controls": [
+                    {
+                        "id": "hub_contact_email",
+                        "type": "text",
+                        "label": "Email kontaktowy",
+                        "default": "kontakt@czupryniak.pl",
+                        "priority": 10
+                    },
+                    {
+                        "id": "hub_footer_note",
+                        "type": "text",
+                        "label": "Notka w stopce",
+                        "default": "Mateusz Czupryniak • bigbajt.pl • Zasilane własnym silnikiem CMSbyPHP",
+                        "priority": 20
+                    }
+                ]
+            }
+        ]
+    }
+}
