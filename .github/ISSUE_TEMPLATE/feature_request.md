@@ -1,6 +1,6 @@
 ---
 name: Feature request / Propozycja funkcji
-about: Suggest an idea for Modo CMS / Zaproponuj pomysł dla Modo CMS
+about: Suggest an idea for CMSbyPHP / Zaproponuj pomysł dla CMSbyPHP
 title: ''
 labels: enhancement
 assignees: ''

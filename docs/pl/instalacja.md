@@ -33,11 +33,11 @@ cd /var/www/html
 git clone <adres-repozytorium> .
 ```
 
-**Instalacja w podkatalogu** (strona pod `https://example.com/modocms/`):
+**Instalacja w podkatalogu** (strona pod `https://example.com/cmsbyphp/`):
 
 ```bash
 cd /var/www/html
-git clone <adres-repozytorium> modocms
+git clone <adres-repozytorium> cmsbyphp
 ```
 
 ---
@@ -51,7 +51,7 @@ Katalog `data/` przechowuje bazę SQLite, a `uploads/` — pliki multimedialne. 
 chmod -R 775 data uploads
 
 # instalacja w podkatalogu
-chmod -R 775 modocms/data modocms/uploads
+chmod -R 775 cmsbyphp/data cmsbyphp/uploads
 ```
 
 > 💡 Pliki `.htaccess` w `data/` i `uploads/` blokują już bezpośredni dostęp HTTP, więc wrażliwe pliki nie zostaną pobrane.
@@ -63,7 +63,7 @@ chmod -R 775 modocms/data modocms/uploads
 Otwórz instalator w przeglądarce:
 
 * Katalog główny: `https://example.com/install.php`
-* Podkatalog: `https://example.com/modocms/install.php`
+* Podkatalog: `https://example.com/cmsbyphp/install.php`
 
 Przejdź przez kreatora (utworzenie bazy, konto administratora, podstawowe ustawienia). **Po zakończeniu usuń plik `install.php`.**
 
@@ -73,8 +73,8 @@ rm install.php
 
 Po instalacji:
 
-* Frontend: `https://example.com/` (lub `/modocms/`)
-* Panel: `https://example.com/admin/` (lub `/modocms/admin/`)
+* Frontend: `https://example.com/` (lub `/cmsbyphp/`)
+* Panel: `https://example.com/admin/` (lub `/cmsbyphp/admin/`)
 
 ---
 
@@ -127,8 +127,8 @@ server {
 Instalacja w podkatalogu — zmień regułę routingu:
 
 ```nginx
-    location /modocms/ {
-        try_files $uri $uri/ /modocms/index.php?$query_string;
+    location /cmsbyphp/ {
+        try_files $uri $uri/ /cmsbyphp/index.php?$query_string;
     }
 ```
 
@@ -141,7 +141,7 @@ php -S localhost:8000 -t /var/www/html
 # podkatalog
 cd /var/www/html
 php -S localhost:8000
-# otwórz http://localhost:8000/modocms/
+# otwórz http://localhost:8000/cmsbyphp/
 ```
 
 Wbudowany serwer nie odczytuje `.htaccess`. Dla czystych URL-i użyj Apache/Nginx albo dołącz własny router-skrypt: `php -S localhost:8000 router.php`.

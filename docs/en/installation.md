@@ -33,11 +33,11 @@ cd /var/www/html
 git clone <repository-url> .
 ```
 
-**Subdirectory installation** (site at `https://example.com/modocms/`):
+**Subdirectory installation** (site at `https://example.com/cmsbyphp/`):
 
 ```bash
 cd /var/www/html
-git clone <repository-url> modocms
+git clone <repository-url> cmsbyphp
 ```
 
 ---
@@ -51,7 +51,7 @@ The `data/` directory holds the SQLite database and the `uploads/` directory hol
 chmod -R 775 data uploads
 
 # subdirectory installation
-chmod -R 775 modocms/data modocms/uploads
+chmod -R 775 cmsbyphp/data cmsbyphp/uploads
 ```
 
 > 💡 The `.htaccess` files inside `data/` and `uploads/` already block direct HTTP access, so sensitive files cannot be downloaded.
@@ -63,7 +63,7 @@ chmod -R 775 modocms/data modocms/uploads
 Open the installer in your browser:
 
 * Root: `https://example.com/install.php`
-* Subdirectory: `https://example.com/modocms/install.php`
+* Subdirectory: `https://example.com/cmsbyphp/install.php`
 
 Follow the wizard (database creation, administrator account, basic site settings). **When it finishes, delete `install.php`.**
 
@@ -73,8 +73,8 @@ rm install.php
 
 After installation:
 
-* Frontend: `https://example.com/` (or `/modocms/`)
-* Admin panel: `https://example.com/admin/` (or `/modocms/admin/`)
+* Frontend: `https://example.com/` (or `/cmsbyphp/`)
+* Admin panel: `https://example.com/admin/` (or `/cmsbyphp/admin/`)
 
 ---
 
@@ -127,8 +127,8 @@ server {
 Subdirectory installation — change the routing rule:
 
 ```nginx
-    location /modocms/ {
-        try_files $uri $uri/ /modocms/index.php?$query_string;
+    location /cmsbyphp/ {
+        try_files $uri $uri/ /cmsbyphp/index.php?$query_string;
     }
 ```
 
@@ -141,7 +141,7 @@ php -S localhost:8000 -t /var/www/html
 # subdirectory
 cd /var/www/html
 php -S localhost:8000
-# open http://localhost:8000/modocms/
+# open http://localhost:8000/cmsbyphp/
 ```
 
 The built-in server does not read `.htaccess`. For clean URLs use Apache/Nginx, or supply a router script: `php -S localhost:8000 router.php`.

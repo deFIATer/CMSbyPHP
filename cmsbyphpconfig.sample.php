@@ -38,7 +38,7 @@ return [
     // URLs
     // ----------------------------------------------------------------------
     // Absolute base URL of the installation including the subfolder, e.g.
-    // https://example.com or https://example.com/modocms. Feeds canonical links,
+    // https://example.com or https://example.com/cmsbyphp. Feeds canonical links,
     // OpenGraph tags, the sitemap and robots.txt.
     // Falls back to the "site_url" setting when omitted.
     // 'siteurl' => '',

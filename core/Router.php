@@ -346,7 +346,7 @@ final class Router {
             }
         }
 
-        // Plain HTTP requests are redirected to HTTPS when modoconfig.php asks for it.
+        // Plain HTTP requests are redirected to HTTPS when cmsbyphpconfig.php asks for it.
         if (Config::getBool('require_https', false) && !Config::requestIsHttps()) {
             $host = Config::requestHost();
             if ($host !== '') {
@@ -378,7 +378,7 @@ final class Router {
         if ($normalizedPath === '/robots.txt') {
             header('Content-Type: text/plain; charset=utf-8');
 
-            // modoconfig.php may replace the generated rules (e.g. to hide the
+            // cmsbyphpconfig.php may replace the generated rules (e.g. to hide the
             // sitemap of a staging copy from search engines).
             $robotsOverride = Config::getString('robots_txt', '');
             if ($robotsOverride !== '') {

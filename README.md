@@ -1,6 +1,6 @@
 # ⚡ CMSbyPHP
 
-> **CMSbyPHP** is a lightweight, high-performance, and modular Content Management System and blog engine powered by **PHP 8.x** and **SQLite3**, forked and enhanced from ModoCMS.
+> **CMSbyPHP** is an independent, lightweight, high-performance, and modular Content Management System and blog engine powered by **PHP 8.x** and **SQLite3**.
 
 [Polski (Pełna dokumentacja)](README.pl.md)
 

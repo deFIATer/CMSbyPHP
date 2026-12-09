@@ -55,7 +55,7 @@ final class DomainMigration
      * Normalizes a user supplied domain/URL into a full base: "host" or
      * "host/subfolder" (no scheme, no trailing slash). The host part is
      * lowercased while the subfolder path is preserved. Examples:
-     *   "https://Example.com/modocms/" -> "example.com/modocms"
+     *   "https://Example.com/cmsbyphp/" -> "example.com/cmsbyphp"
      *   "http://localhost:8000/"       -> "localhost:8000"
      */
     public static function normalizeBase(string $input): string

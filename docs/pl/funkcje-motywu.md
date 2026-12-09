@@ -64,7 +64,7 @@ Buduje URL w Twojej witrynie, automatycznie uwzględniając podkatalog instalacj
 
 ```php
 <a href="<?php site_url('kontakt'); ?>">Kontakt</a>
-<?php $home = site_url('', false); // np. "/modocms/" ?>
+<?php $home = site_url('', false); // np. "/cmsbyphp/" ?>
 ```
 
 ### `get_site_title()` / `get_site_description()` / `get_site_url()`

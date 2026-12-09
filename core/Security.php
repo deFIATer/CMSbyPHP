@@ -77,7 +77,7 @@ final class Security {
 
     /**
      * Resolves the connecting client IP address. When the direct peer is a
-     * configured trusted proxy (modoconfig.php: trusted_proxies), the first
+     * configured trusted proxy (cmsbyphpconfig.php: trusted_proxies), the first
      * non-proxy address from X-Forwarded-For / X-Real-IP is returned instead.
      */
     public static function clientIp(): string {

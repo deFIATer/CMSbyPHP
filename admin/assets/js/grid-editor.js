@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Modo CMS — Grid / Columns inserter for TinyMCE
+   CMSbyPHP — Grid / Columns inserter for TinyMCE
    Adds a "modo_grid" toolbar button that inserts framework-correct grid
    markup (Bootstrap, Bulma, Pico, UIkit, Foundation, Tailwind, Modo Grid or a
    generic fallback). The framework is configured server-side in Settings and

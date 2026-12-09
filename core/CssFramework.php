@@ -96,7 +96,7 @@ final class CssFramework
             'cols' => 12, 'mode' => 'tailwind',
         ],
         'modo' => [
-            'label' => 'Modo Grid', 'version' => '1.0',
+            'label' => 'CMSbyPHP Grid', 'version' => '1.0',
             'css' => 'assets/grids/modo/grid.css',
             'container' => 'modo-container', 'row' => 'modo-grid', 'col' => '',
             'count' => '', 'breakpoints' => ['sm', 'md', 'lg'],

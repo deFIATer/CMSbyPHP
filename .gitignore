@@ -1,5 +1,5 @@
 # =============================================================
-# Modo CMS — do NOT commit runtime data or local configuration.
+# CMSbyPHP — do NOT commit runtime data or local configuration.
 # Keep the .htaccess guards and the directory structure.
 # =============================================================
 

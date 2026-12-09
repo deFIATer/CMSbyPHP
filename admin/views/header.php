@@ -64,30 +64,22 @@ unset($_SESSION['admin_theme_reset']);
     <meta name="csrf-token" content="<?= \Core\Security::generateCsrfToken() ?>">
     <base href="<?= htmlspecialchars($adminBase, ENT_QUOTES, 'UTF-8') ?>">
     <title>CMSbyPHP &bull; <?= _e('Dashboard') ?></title>
-    <script>window.CMSBYPHP_CSRF = window.MODO_CSRF = document.querySelector('meta[name="csrf-token"]').content;</script>
+    <script>window.CMSBYPHP_CSRF = document.querySelector('meta[name="csrf-token"]').content;</script>
     
-    <!-- Instant Dark Mode Init Script (Prevents FOUC) -->
+    <!-- Instant Dark Mode & Sidebar State Init (Prevents FOUC) -->
     <script>
-        window.CMSBYPHP_ADMIN_THEME = window.MODO_ADMIN_THEME = <?= json_encode($adminTheme) ?>;
+        window.CMSBYPHP_ADMIN_THEME = <?= json_encode($adminTheme) ?>;
         (function () {
             var KEY = 'cmsbyphp_theme';
             var resetCache = <?= $resetThemeCache ? 'true' : 'false' ?>;
             if (resetCache) {
                 try {
                     localStorage.removeItem(KEY);
-                    localStorage.removeItem('modo_cms_theme');
-                    localStorage.removeItem('clean_cms_theme');
                     localStorage.removeItem('theme');
                 } catch (e) {}
             }
 
-            var stored = localStorage.getItem(KEY);
-            var legacy = localStorage.getItem('modo_cms_theme') || localStorage.getItem('clean_cms_theme') || localStorage.getItem('theme');
-            if (!stored && legacy) {
-                stored = legacy;
-                try { localStorage.setItem(KEY, stored); } catch (e) {}
-            }
-
+            var stored = localStorage.getItem(KEY) || localStorage.getItem('theme');
             var theme = window.CMSBYPHP_ADMIN_THEME || 'auto';
             if (theme === 'auto') {
                 theme = (stored === 'dark' || stored === 'light')
@@ -95,6 +87,12 @@ unset($_SESSION['admin_theme_reset']);
                     : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
             }
             document.documentElement.setAttribute('data-theme', theme);
+
+            try {
+                if (localStorage.getItem('cmsbyphp_sidebar_collapsed') === 'true' || localStorage.getItem('clean_cms_sidebar_collapsed') === 'true') {
+                    document.documentElement.classList.add('sidebar-collapsed');
+                }
+            } catch (e) {}
         })();
     </script>
 
@@ -103,13 +101,13 @@ unset($_SESSION['admin_theme_reset']);
 </head>
 <body>
     <aside id="admin-sidebar">
-        <div class="sidebar-header" style="display:flex; align-items:center; gap:12px; padding: 18px 16px;">
-            <img src="assets/img/cmsbyphp-icon-64.png" alt="CMSbyPHP" class="brand-badge" style="width:36px; height:36px; border-radius:10px; object-fit:contain; flex-shrink:0;">
-            <div style="display:flex; flex-direction:column; min-width:0;">
-                <span class="brand-name" style="font-weight:800; font-size:16px; letter-spacing:-0.02em; color:var(--text-sidebar-bright, #fff);">CMSbyPHP</span>
-                <span style="font-size:11px; color:#94a3b8; font-weight:600;">v<?= \Core\Version::CURRENT ?> &bull; <?= _e('Personal Blog') ?></span>
+        <div class="sidebar-header">
+            <img src="assets/img/cmsbyphp-icon-64.png" alt="CMSbyPHP" class="brand-badge">
+            <div class="brand-meta">
+                <span class="brand-name">CMSbyPHP</span>
+                <span class="brand-subtitle">v<?= \Core\Version::CURRENT ?> &bull; <?= _e('Personal Blog') ?></span>
             </div>
-            <button type="button" id="mobile-sidebar-close" class="mobile-sidebar-close-btn" aria-label="<?= _e('Close menu') ?>" style="margin-left: auto; background: none; border: none; color: #94a3b8; font-size: 24px; cursor: pointer; padding: 4px 8px; line-height: 1;">&times;</button>
+            <button type="button" id="mobile-sidebar-close" class="mobile-sidebar-close-btn" aria-label="<?= _e('Close menu') ?>">&times;</button>
         </div>
         <nav class="sidebar-nav">
             <span class="nav-section-title"><?= _e('Navigation') ?></span>
@@ -285,8 +283,9 @@ unset($_SESSION['admin_theme_reset']);
             <?php endif; ?>
         </nav>
         <div class="sidebar-footer">
-            <button id="collapse-trigger" class="collapse-trigger" type="button" title="<?= _e('Collapse / Expand menu') ?>">
+            <button id="collapse-trigger" class="collapse-trigger" type="button" title="<?= _e('Collapse / Expand menu') ?>" aria-label="<?= _e('Collapse / Expand menu') ?>">
                 <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
+                <span class="collapse-label"><?= _e('Collapse') ?></span>
             </button>
         </div>
     </aside>

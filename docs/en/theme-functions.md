@@ -62,7 +62,7 @@ Builds a URL on your site, automatically including the installation subfolder an
 
 ```php
 <a href="<?php site_url('contact'); ?>">Contact</a>
-<?php $home = site_url('', false); // e.g. "/modocms/" ?>
+<?php $home = site_url('', false); // e.g. "/cmsbyphp/" ?>
 ```
 
 ### `get_site_title()` / `get_site_description()` / `get_site_url()`

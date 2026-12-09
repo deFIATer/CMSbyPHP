@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Modo CMS — Editor.js bootstrap
+   CMSbyPHP — Editor.js bootstrap
    --------------------------------------------------------------------------
    Turns the hidden <textarea name="content"> into an Editor.js canvas.
 

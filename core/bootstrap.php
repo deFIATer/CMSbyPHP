@@ -136,7 +136,7 @@ if (defined('IN_ADMIN') && IN_ADMIN === true
 \Core\I18n::init();
 \Core\PluginLoader::loadActivePlugins();
 
-// Plugins may extend the advanced options through the "modo_advanced_options"
+// Plugins may extend the advanced options through the "cmsbyphp_advanced_options"
 // filter, so the cached option table is rebuilt once they are loaded.
 \Core\Config::flushDefinitions();
 

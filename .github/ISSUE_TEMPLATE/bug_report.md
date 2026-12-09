@@ -1,6 +1,6 @@
 ---
 name: Bug report / Zgłoszenie błędu
-about: Report a problem with Modo CMS / Zgłoś problem z Modo CMS
+about: Report a problem with CMSbyPHP / Zgłoś problem z CMSbyPHP
 title: ''
 labels: bug
 assignees: ''
@@ -25,7 +25,7 @@ What you expected to happen.
 What actually happens.
 
 **Environment**
-- Modo CMS version / commit: …
+- CMSbyPHP version / commit: …
 - PHP version: …
 - Web server: Apache / Nginx / PHP built-in
 - Installation location: root / subdirectory (`/name/`)
@@ -54,7 +54,7 @@ Co powinno się stać.
 Co się dzieje w rzeczywistości.
 
 **Środowisko**
-- Wersja / commit Modo CMS: …
+- Wersja / commit CMSbyPHP: …
 - Wersja PHP: …
 - Serwer WWW: Apache / Nginx / wbudowany PHP
 - Lokalizacja instalacji: root / podkatalog (`/nazwa/`)

@@ -10,7 +10,7 @@ use Core\Hooks;
 
     <!-- Global UI translations (localized labels for ui.js modals) -->
     <script>
-        window.CMSBYPHP_UI = window.MODO_UI = {
+        window.CMSBYPHP_UI = {
             confirm: <?= json_encode(__('Confirm')) ?>,
             cancel: <?= json_encode(__('Cancel')) ?>,
             ok: <?= json_encode(__('OK')) ?>,
@@ -44,7 +44,7 @@ use Core\Hooks;
         const saveThemePreference = (theme) => {
             const body = new URLSearchParams();
             body.set('theme', theme);
-            body.set('csrf_token', window.CMSBYPHP_CSRF || window.MODO_CSRF || '');
+            body.set('csrf_token', window.CMSBYPHP_CSRF || '');
 
             return fetch('theme.php', {
                 method: 'POST',

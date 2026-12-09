@@ -1,4 +1,4 @@
-/* Modo CMS — Frontend Theme Settings Panel ("Edit template settings")
+/* CMSbyPHP — Frontend Theme Settings Panel ("Edit template settings")
  * A slide-in sidebar rendered on the live frontend. The page itself is the
  * preview: controls mapped to a CSS custom property update instantly, while all
  * other changes reload the page with the session draft overlaid on top of the

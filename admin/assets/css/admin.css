@@ -140,7 +140,8 @@ body {
     z-index: 100;
 }
 
-#admin-sidebar.collapsed {
+#admin-sidebar.collapsed,
+html.sidebar-collapsed #admin-sidebar {
     width: var(--sidebar-width-collapsed);
 }
 
@@ -148,56 +149,122 @@ body {
     height: var(--topbar-height);
     display: flex;
     align-items: center;
-    padding: 0 20px;
+    padding: 0 16px;
     gap: 12px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
+    overflow: hidden;
 }
 
 .brand-badge {
-    width: 34px;
-    height: 34px;
-    background: linear-gradient(135deg, var(--primary), #818cf8);
-    border-radius: var(--radius-sm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-weight: 700;
-    font-size: 16px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: block;
+    object-fit: contain;
     flex-shrink: 0;
 }
 
+.brand-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
 .brand-name {
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
     color: var(--text-sidebar-bright);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    line-height: 1.2;
 }
 
+.brand-subtitle {
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+}
+
+.mobile-sidebar-close-btn {
+    display: none;
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 4px 8px;
+    line-height: 1;
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+}
+
+.mobile-sidebar-close-btn:hover {
+    color: #ffffff;
+    background: var(--bg-sidebar-hover);
+}
+
+#admin-sidebar.collapsed .brand-meta,
+html.sidebar-collapsed #admin-sidebar .brand-meta,
 #admin-sidebar.collapsed .brand-name,
+html.sidebar-collapsed #admin-sidebar .brand-name,
+#admin-sidebar.collapsed .brand-subtitle,
+html.sidebar-collapsed #admin-sidebar .brand-subtitle,
 #admin-sidebar.collapsed .nav-text,
+html.sidebar-collapsed #admin-sidebar .nav-text,
 #admin-sidebar.collapsed .nav-label,
-#admin-sidebar.collapsed .nav-section-title {
+html.sidebar-collapsed #admin-sidebar .nav-label,
+#admin-sidebar.collapsed .nav-section-title,
+html.sidebar-collapsed #admin-sidebar .nav-section-title,
+#admin-sidebar.collapsed .collapse-label,
+html.sidebar-collapsed #admin-sidebar .collapse-label {
     display: none;
 }
 
-/* Icon-only collapsed state: centre everything so icons line up cleanly,
-   including dynamically injected extension (plugin) navigation items. */
-#admin-sidebar.collapsed .sidebar-header {
+/* Icon-only collapsed state: centre everything cleanly and hide inline submenus */
+#admin-sidebar.collapsed .sidebar-header,
+html.sidebar-collapsed #admin-sidebar .sidebar-header {
     justify-content: center;
     padding: 0;
+    gap: 0;
 }
-#admin-sidebar.collapsed .nav-link {
+#admin-sidebar.collapsed .sidebar-nav,
+html.sidebar-collapsed #admin-sidebar .sidebar-nav {
+    padding: 14px 10px;
+    scrollbar-gutter: auto;
+    overflow-x: hidden;
+}
+#admin-sidebar.collapsed .nav-link,
+html.sidebar-collapsed #admin-sidebar .nav-link {
     justify-content: center;
     gap: 0;
     padding: 10px;
 }
-#admin-sidebar.collapsed .nav-icon {
+#admin-sidebar.collapsed .nav-link-main,
+html.sidebar-collapsed #admin-sidebar .nav-link-main {
+    justify-content: center;
+    gap: 0;
+}
+#admin-sidebar.collapsed .nav-icon,
+html.sidebar-collapsed #admin-sidebar .nav-icon {
     margin: 0 auto;
 }
-#admin-sidebar.collapsed .collapse-trigger .nav-icon {
+#admin-sidebar.collapsed .collapse-trigger,
+html.sidebar-collapsed #admin-sidebar .collapse-trigger {
+    justify-content: center;
+    gap: 0;
+    padding: 8px;
+}
+#admin-sidebar.collapsed .collapse-trigger .nav-icon,
+html.sidebar-collapsed #admin-sidebar .collapse-trigger .nav-icon {
     transform: rotate(180deg);
 }
 
@@ -347,36 +414,72 @@ body {
     background: rgba(37, 99, 235, 0.22);
 }
 
-/* Collapsed Sidebar Hover Flyout Menus */
-#admin-sidebar.collapsed .nav-group {
+/* Collapsed Sidebar: prevent open submenus from rendering inline inside 72px rail;
+   interactive hover flyout is rendered via #sidebar-flyout (position: fixed) */
+#admin-sidebar.collapsed .nav-group,
+html.sidebar-collapsed #admin-sidebar .nav-group {
     position: relative;
 }
 
-#admin-sidebar.collapsed .nav-arrow {
+#admin-sidebar.collapsed .nav-arrow,
+html.sidebar-collapsed #admin-sidebar .nav-arrow,
+#admin-sidebar.collapsed .nav-submenu,
+html.sidebar-collapsed #admin-sidebar .nav-submenu,
+#admin-sidebar.collapsed .nav-group.open .nav-submenu,
+html.sidebar-collapsed #admin-sidebar .nav-group.open .nav-submenu {
     display: none;
 }
 
-#admin-sidebar.collapsed .nav-group:hover .nav-submenu {
+#sidebar-flyout {
+    position: fixed;
+    z-index: 1200;
+    min-width: 196px;
+    max-width: 240px;
+    background: var(--bg-sidebar);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    padding: 6px;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+}
+
+#sidebar-flyout.visible {
     display: flex;
-    position: absolute;
-    left: 100%;
-    top: 0;
-    min-width: 190px;
-    background: #0f172a;
-    box-shadow: 4px 4px 20px rgba(0, 0, 0, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 0 8px 8px 8px;
-    padding: 8px;
-    z-index: 1000;
 }
 
-#admin-sidebar.collapsed .nav-group:hover .nav-submenu::before {
-    display: none;
+.sidebar-flyout-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+    padding: 6px 10px 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 2px;
 }
 
-#admin-sidebar.collapsed .nav-group:hover .nav-submenu .nav-sublink {
-    padding: 8px 12px;
+.sidebar-flyout-link {
+    display: flex;
+    align-items: center;
+    padding: 7px 10px;
     font-size: 13px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    border-radius: 6px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-flyout-link:hover {
+    background: var(--bg-sidebar-hover);
+    color: var(--text-sidebar-bright);
+}
+
+.sidebar-flyout-link.active {
+    background: rgba(37, 99, 235, 0.28);
+    color: #ffffff;
+    font-weight: 600;
 }
 
 /* WordPress-style Row Actions (appear on row hover) */
@@ -442,12 +545,20 @@ tr:hover .row-actions {
     border: none;
     color: var(--text-sidebar);
     cursor: pointer;
-    padding: 8px;
+    padding: 8px 12px;
     border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 500;
     width: 100%;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.collapse-trigger .nav-icon {
+    transition: transform 0.25s ease;
 }
 
 .collapse-trigger:hover {
@@ -1177,7 +1288,9 @@ html.ui-modal-open { overflow: hidden; }
         height: 100dvh;
         width: min(280px, 85vw);
         transform: translateX(-100%);
-        transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0.28s;
         z-index: 200;
         box-shadow: none;
         padding-top: env(safe-area-inset-top, 0);
@@ -1185,18 +1298,68 @@ html.ui-modal-open { overflow: hidden; }
     }
     #admin-sidebar.mobile-open {
         transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
         box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
     }
-    /* Ignore the collapsed state while in mobile drawer mode */
-    #admin-sidebar.collapsed { width: min(280px, 85vw); }
+    .mobile-sidebar-close-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    #sidebar-flyout { display: none !important; }
+    /* Ignore desktop collapsed state while in mobile drawer mode */
+    #admin-sidebar.collapsed,
+    html.sidebar-collapsed #admin-sidebar {
+        width: min(280px, 85vw);
+    }
+    #admin-sidebar.collapsed .brand-meta,
+    html.sidebar-collapsed #admin-sidebar .brand-meta {
+        display: flex;
+    }
     #admin-sidebar.collapsed .brand-name,
+    html.sidebar-collapsed #admin-sidebar .brand-name,
+    #admin-sidebar.collapsed .brand-subtitle,
+    html.sidebar-collapsed #admin-sidebar .brand-subtitle,
     #admin-sidebar.collapsed .nav-text,
+    html.sidebar-collapsed #admin-sidebar .nav-text,
     #admin-sidebar.collapsed .nav-label,
-    #admin-sidebar.collapsed .nav-section-title { display: block; }
-    #admin-sidebar.collapsed .sidebar-header { justify-content: flex-start; padding: 0 20px; }
-    #admin-sidebar.collapsed .nav-link { justify-content: flex-start; gap: 12px; padding: 10px 12px; }
-    #admin-sidebar.collapsed .nav-icon { margin: 0; }
-    #admin-sidebar.collapsed .collapse-trigger .nav-icon { transform: none; }
+    html.sidebar-collapsed #admin-sidebar .nav-label,
+    #admin-sidebar.collapsed .nav-section-title,
+    html.sidebar-collapsed #admin-sidebar .nav-section-title,
+    #admin-sidebar.collapsed .nav-arrow,
+    html.sidebar-collapsed #admin-sidebar .nav-arrow {
+        display: block;
+    }
+    #admin-sidebar.collapsed .sidebar-header,
+    html.sidebar-collapsed #admin-sidebar .sidebar-header {
+        justify-content: flex-start;
+        padding: 0 16px;
+        gap: 12px;
+    }
+    #admin-sidebar.collapsed .sidebar-nav,
+    html.sidebar-collapsed #admin-sidebar .sidebar-nav {
+        padding: 16px 12px;
+    }
+    #admin-sidebar.collapsed .nav-link,
+    html.sidebar-collapsed #admin-sidebar .nav-link {
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+    }
+    #admin-sidebar.collapsed .nav-link-main,
+    html.sidebar-collapsed #admin-sidebar .nav-link-main {
+        justify-content: flex-start;
+        gap: 12px;
+    }
+    #admin-sidebar.collapsed .nav-group.open .nav-submenu,
+    html.sidebar-collapsed #admin-sidebar .nav-group.open .nav-submenu {
+        display: flex;
+    }
+    #admin-sidebar.collapsed .nav-icon,
+    html.sidebar-collapsed #admin-sidebar .nav-icon { margin: 0; }
+    #admin-sidebar.collapsed .collapse-trigger .nav-icon,
+    html.sidebar-collapsed #admin-sidebar .collapse-trigger .nav-icon { transform: none; }
 
     #collapse-trigger { display: none; }
 

@@ -1,5 +1,5 @@
 /**
- * Modo CMS - Global UI helpers
+ * CMSbyPHP - Global UI helpers
  * ---------------------------------------------------------------
  * Replaces native window.alert() / window.confirm() with styled
  * modals that match the Media Library look & feel.
@@ -26,10 +26,10 @@
     'use strict';
 
     var DEFAULTS = {
-        title: (window.MODO_UI && window.MODO_UI.areYouSure) || 'Are you sure?',
+        title: (window.CMSBYPHP_UI && window.CMSBYPHP_UI.areYouSure) || 'Are you sure?',
         message: '',
-        okText: (window.MODO_UI && window.MODO_UI.confirm) || 'Confirm',
-        cancelText: (window.MODO_UI && window.MODO_UI.cancel) || 'Cancel',
+        okText: (window.CMSBYPHP_UI && window.CMSBYPHP_UI.confirm) || 'Confirm',
+        cancelText: (window.CMSBYPHP_UI && window.CMSBYPHP_UI.cancel) || 'Cancel',
         danger: false
     };
 
@@ -146,7 +146,7 @@ function showToast(message, type) {
             return openModal(Object.assign({}, options || {}, { cancel: true }));
         },
         alert: function (options) {
-            return openModal(Object.assign({ danger: false }, options || {}, { cancel: false, okText: (options && options.okText) || (window.MODO_UI && window.MODO_UI.ok) || 'OK' }));
+            return openModal(Object.assign({ danger: false }, options || {}, { cancel: false, okText: (options && options.okText) || (window.CMSBYPHP_UI && window.CMSBYPHP_UI.ok) || 'OK' }));
         },
         toast: showToast,
         escapeHtml: escapeHtml

@@ -1,6 +1,6 @@
 <?php
 /**
- * Modo Editorial — header.php
+ * CMSbyPHP Editorial — header.php
  * Magazine-style responsive Bootstrap 5 theme for CMSbyPHP (full theme API).
  */
 if (!function_exists('site_title')) { die('CMSbyPHP theme'); }

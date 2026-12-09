@@ -1,4 +1,4 @@
-// Modo Bootstrap Light — theme.js
+// CMSbyPHP Bootstrap Light — theme.js
 document.addEventListener('DOMContentLoaded', function () {
     'use strict';
 

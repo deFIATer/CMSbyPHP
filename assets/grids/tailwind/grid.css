@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Modo CMS — Tailwind CSS grid (bundled subset, no CDN)
+   CMSbyPHP — Tailwind CSS grid (bundled subset, no CDN)
    Reproduces Tailwind's grid / grid-cols-* / col-span-* / gap-* utilities and
    their responsive variants so the same markup renders identically on the
    frontend and inside the content editor.

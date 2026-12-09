@@ -640,7 +640,7 @@ final class Setup {
     public static function webServerRules(): string {
         return <<<'NGINX'
 # ---------------------------------------------------------------------------
-# ModoCMS / CMSbyPHP - nginx equivalent of the shipped .htaccess rules
+# CMSbyPHP - nginx equivalent of the shipped .htaccess rules
 # Paste this inside the "server { ... }" block of your site and adjust the
 # fastcgi_pass socket to your PHP-FPM version.
 # ---------------------------------------------------------------------------

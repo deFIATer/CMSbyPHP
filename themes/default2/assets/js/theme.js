@@ -1,4 +1,4 @@
-// Modo Bootstrap Dark — theme.js
+// CMSbyPHP Bootstrap Dark — theme.js
 document.addEventListener('DOMContentLoaded', function () {
     'use strict';
 

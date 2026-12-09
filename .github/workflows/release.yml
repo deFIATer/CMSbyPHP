@@ -1,4 +1,4 @@
-# Builds a clean Modo CMS distribution and publishes it as a GitHub Release.
+# Builds a clean CMSbyPHP distribution and publishes it as a GitHub Release.
 # The archive comes from `git archive`, so .gitattributes export-ignore rules
 # keep CI/site/tooling out of the package. Trigger by pushing a tag (v*.*.*).
 name: Release
@@ -37,20 +37,20 @@ jobs:
       - name: Build clean archive
         run: |
           TAG="${{ steps.v.outputs.tag }}"
-          git archive --format=zip --prefix="ModoCMS-${TAG}/" -o "ModoCMS-${TAG}.zip" "${TAG}"
-          echo "Built ModoCMS-${TAG}.zip"
-          unzip -l "ModoCMS-${TAG}.zip" | tail -5
+          git archive --format=zip --prefix="CMSbyPHP-${TAG}/" -o "CMSbyPHP-${TAG}.zip" "${TAG}"
+          echo "Built CMSbyPHP-${TAG}.zip"
+          unzip -l "CMSbyPHP-${TAG}.zip" | tail -5
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.v.outputs.tag }}
-          name: Modo CMS ${{ steps.v.outputs.tag }}
+          name: CMSbyPHP ${{ steps.v.outputs.tag }}
           generate_release_notes: true
           make_latest: true
-          files: ModoCMS-*.zip
+          files: CMSbyPHP-*.zip
           body: |
-            **Modo CMS** — a lightweight, fast and modular CMS built on PHP 8 and SQLite3.
+            **CMSbyPHP** — a lightweight, fast and modular CMS built on PHP 8 and SQLite3.
 
             ### Install
             1. Extract the archive into your web root (or a subdirectory).

@@ -144,7 +144,7 @@ final class Config {
         }
     }
 
-    /** Whether the key is explicitly present in modoconfig.php. */
+    /** Whether the key is explicitly present in cmsbyphpconfig.php. */
     public static function has(string $key): bool {
         self::load();
         return self::$values !== null && array_key_exists($key, self::$values);
@@ -405,7 +405,7 @@ final class Config {
         self::$definitionCache = null;
     }
 
-    /** Re-reads modoconfig.php from disk (used after an external edit). */
+    /** Re-reads cmsbyphpconfig.php from disk (used after an external edit). */
     public static function reload(): void {
         self::load(true);
     }
@@ -427,7 +427,7 @@ final class Config {
      * value takes precedence over, so an option can be managed either from the
      * configuration file or from the Settings screen.
      *
-     * Plugins may append their own entries through the "modo_advanced_options"
+     * Plugins may append their own entries through the "cmsbyphp_advanced_options"
      * filter.
      *
      * @return array<string,array<string,mixed>>
@@ -574,9 +574,13 @@ final class Config {
         ];
 
         if (class_exists(Hooks::class)) {
-            $filtered = Hooks::applyFilters('modo_advanced_options', $definitions);
+            $filtered = Hooks::applyFilters('cmsbyphp_advanced_options', $definitions);
             if (is_array($filtered)) {
                 $definitions = $filtered;
+            }
+            $legacyFiltered = Hooks::applyFilters('modo_advanced_options', $definitions);
+            if (is_array($legacyFiltered)) {
+                $definitions = $legacyFiltered;
             }
         }
 

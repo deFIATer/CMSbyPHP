@@ -1,4 +1,4 @@
-# Contributing to Modo CMS
+# Contributing to CMSbyPHP
 
 [Polski](#polski) | [English](#english)
 
@@ -6,7 +6,7 @@
 
 ## English
 
-Thanks for your interest in Modo CMS! This guide explains how to prepare the environment, submit changes and report issues.
+Thanks for your interest in CMSbyPHP! This guide explains how to prepare the environment, submit changes and report issues.
 
 ### Code of conduct
 
@@ -21,8 +21,8 @@ Be respectful, constructive and patient. We are all here to make the project bet
 ### Setting up a development copy
 
 ```bash
-git clone git@github.com:multicolor-rgb/ModoCMS.git
-cd ModoCMS
+git clone git@github.com:deFIATer/CMSbyPHP.git
+cd CMSbyPHP
 chmod -R 775 data uploads
 php -S localhost:8000
 # open http://localhost:8000/install.php and complete the wizard
@@ -83,7 +83,7 @@ By contributing, you agree that your contribution is licensed under the [MIT Lic
 
 ## Polski
 
-Dziękujemy za zainteresowanie Modo CMS! Ten przewodnik wyjaśnia, jak przygotować środowisko, zgłaszać zmiany i raportować problemy.
+Dziękujemy za zainteresowanie CMSbyPHP! Ten przewodnik wyjaśnia, jak przygotować środowisko, zgłaszać zmiany i raportować problemy.
 
 ### Kodeks postępowania
 
@@ -98,8 +98,8 @@ Bądź życzliwy, konstruktywny i cierpliwy. Wszyscy jesteśmy tu po to, żeby p
 ### Przygotowanie kopii do pracy
 
 ```bash
-git clone git@github.com:multicolor-rgb/ModoCMS.git
-cd ModoCMS
+git clone git@github.com:deFIATer/CMSbyPHP.git
+cd CMSbyPHP
 chmod -R 775 data uploads
 php -S localhost:8000
 # otwórz http://localhost:8000/install.php i przejdź kreator

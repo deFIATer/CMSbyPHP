@@ -1,4 +1,4 @@
-// Modo Editorial — theme.js
+// CMSbyPHP Editorial — theme.js
 document.addEventListener('DOMContentLoaded', function () {
     'use strict';
 

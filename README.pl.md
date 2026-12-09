@@ -1,6 +1,6 @@
-# ⚡ CMSbyPHP (Fork ModoCMS)
+# ⚡ CMSbyPHP
 
-> **CMSbyPHP** to lekki, nowoczesny i zoptymalizowany pod kątem szybkości system CMS oraz silnik blogowy oparty na **PHP 8.x** i bazie **SQLite3**. Powstał jako ulepszony fork ModoCMS, rozbudowany o natywny kanał RSS 2.0, dedykowany motyw `cmsbyphp-clean` (HTML5 / Vanilla CSS3 / JS bez zbędnego balastu), inteligentną transliterację polskich slugów, licznik słów z estymacją czasu czytania oraz nowoczesny panel zarządzania.
+> **CMSbyPHP** to samodzielny, lekki, nowoczesny i zoptymalizowany pod kątem szybkości system CMS oraz silnik blogowy oparty na **PHP 8.x** i bazie **SQLite3**. Wyposażony w natywny kanał RSS 2.0, dedykowany motyw `cmsbyphp-clean` (HTML5 / Vanilla CSS3 / JS bez zbędnego balastu), inteligentną transliterację polskich slugów, edytor zdjęć, menadżer plików FTP, automatyczne aktualizacje z GitHuba oraz nowoczesny panel zarządzania.
 
 ---
 
@@ -67,7 +67,7 @@ Wymagania: **PHP 8.0+** z rozszerzeniem `pdo_sqlite` (wbudowane w PHP).
 - `themes/cmsbyphp-clean/` — Flagowy, minimalistyczny i ultra-szybki motyw blogowy HTML5/CSS3/JS.
 - `uploads/` — Wgrane multimedia i grafiki wpisów.
 - `router.php` — Obsługa routingu dla wbudowanego serwera PHP.
-- `modoconfig.php` — Zaawansowana konfiguracja (strefa czasowa, język, debugowanie).
+- `cmsbyphpconfig.php` — Zaawansowana konfiguracja (strefa czasowa, język, debugowanie).
 
 ---
 

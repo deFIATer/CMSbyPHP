@@ -1,4 +1,4 @@
-/* Modo CMS — Theme settings manager (backend)
+/* CMSbyPHP — Theme settings manager (backend)
  * Handles the schema builder (sections/controls stored in the database).
  * Editing the actual values with live preview is available on the frontend
  * via the admin "Edit template settings" sidebar (Core\CustomizerPanel).

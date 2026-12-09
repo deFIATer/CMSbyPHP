@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Modo CMS — editor bridge
+   CMSbyPHP — editor bridge
    --------------------------------------------------------------------------
    A tiny, editor agnostic button registry shared by the admin content editors.
 

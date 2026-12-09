@@ -1,17 +1,113 @@
 document.addEventListener('DOMContentLoaded', () => {
     const sidebar = document.getElementById('admin-sidebar');
     const collapseTrigger = document.getElementById('collapse-trigger');
+    const isMobile = () => window.matchMedia('(max-width: 900px)').matches;
 
     if (!sidebar || !collapseTrigger) return;
 
-    if (localStorage.getItem('clean_cms_sidebar_collapsed') === 'true') {
-        sidebar.classList.add('collapsed');
-    }
+    const STORAGE_KEY = 'cmsbyphp_sidebar_collapsed';
+    const LEGACY_KEY = 'clean_cms_sidebar_collapsed';
+
+    const applyCollapsedState = (collapsed) => {
+        sidebar.classList.toggle('collapsed', collapsed);
+        document.documentElement.classList.toggle('sidebar-collapsed', collapsed);
+        collapseTrigger.setAttribute('aria-expanded', String(!collapsed));
+    };
+
+    let initialCollapsed = false;
+    try {
+        const currentVal = localStorage.getItem(STORAGE_KEY);
+        const legacyVal = localStorage.getItem(LEGACY_KEY);
+        if (currentVal !== null) {
+            initialCollapsed = currentVal === 'true';
+        } else if (legacyVal !== null) {
+            initialCollapsed = legacyVal === 'true';
+            localStorage.setItem(STORAGE_KEY, String(initialCollapsed));
+            localStorage.removeItem(LEGACY_KEY);
+        }
+    } catch (e) {}
+
+    applyCollapsedState(initialCollapsed);
+
+    // Floating flyout submenu for collapsed desktop sidebar (avoids clipping inside overflow-y: auto)
+    const flyout = document.createElement('div');
+    flyout.id = 'sidebar-flyout';
+    document.body.appendChild(flyout);
+    let hideTimer = null;
+
+    const hideFlyout = () => {
+        clearTimeout(hideTimer);
+        flyout.classList.remove('visible');
+        flyout.innerHTML = '';
+    };
+
+    const scheduleHideFlyout = () => {
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(hideFlyout, 120);
+    };
+
+    flyout.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+    flyout.addEventListener('mouseleave', scheduleHideFlyout);
 
     collapseTrigger.addEventListener('click', () => {
-        sidebar.classList.toggle('collapsed');
-        localStorage.setItem('clean_cms_sidebar_collapsed', sidebar.classList.contains('collapsed'));
+        const nextCollapsed = !sidebar.classList.contains('collapsed');
+        applyCollapsedState(nextCollapsed);
+        hideFlyout();
+        try {
+            localStorage.setItem(STORAGE_KEY, String(nextCollapsed));
+        } catch (e) {}
     });
+
+    document.querySelectorAll('#admin-sidebar .nav-group').forEach((group) => {
+        group.addEventListener('mouseenter', () => {
+            if (isMobile() || !sidebar.classList.contains('collapsed')) return;
+            clearTimeout(hideTimer);
+
+            const link = group.querySelector('a.nav-link');
+            const labelEl = group.querySelector('.nav-text');
+            const sublinks = group.querySelectorAll('.nav-submenu a.nav-sublink');
+            if (!link) return;
+
+            const title = labelEl ? labelEl.textContent.trim() : link.textContent.trim();
+            flyout.innerHTML = '';
+
+            if (sublinks.length > 0) {
+                const header = document.createElement('div');
+                header.className = 'sidebar-flyout-title';
+                header.textContent = title;
+                flyout.appendChild(header);
+
+                sublinks.forEach((sub) => {
+                    const a = document.createElement('a');
+                    a.href = sub.getAttribute('href') || '#';
+                    a.className = 'sidebar-flyout-link' + (sub.classList.contains('active') ? ' active' : '');
+                    a.textContent = sub.textContent.trim();
+                    flyout.appendChild(a);
+                });
+            } else {
+                const a = document.createElement('a');
+                a.href = link.getAttribute('href') || '#';
+                a.className = 'sidebar-flyout-link' + (link.classList.contains('active') ? ' active' : '');
+                a.textContent = title;
+                flyout.appendChild(a);
+            }
+
+            flyout.classList.add('visible');
+            const rect = group.getBoundingClientRect();
+            const flyHeight = flyout.offsetHeight || 80;
+            const maxTop = Math.max(8, window.innerHeight - flyHeight - 8);
+            const top = Math.min(Math.max(8, rect.top), maxTop);
+            flyout.style.left = (rect.right + 8) + 'px';
+            flyout.style.top = top + 'px';
+        });
+
+        group.addEventListener('mouseleave', scheduleHideFlyout);
+    });
+
+    const sidebarNav = sidebar.querySelector('.sidebar-nav');
+    if (sidebarNav) {
+        sidebarNav.addEventListener('scroll', hideFlyout, { passive: true });
+    }
 });
 
 /**
@@ -32,12 +128,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const openDrawer = () => {
         sidebar.classList.add('mobile-open');
         if (overlay) overlay.classList.add('active');
+        menuBtn.setAttribute('aria-expanded', 'true');
         document.documentElement.classList.add('ui-modal-open');
     };
 
     const closeDrawer = () => {
         sidebar.classList.remove('mobile-open');
         if (overlay) overlay.classList.remove('active');
+        menuBtn.setAttribute('aria-expanded', 'false');
         document.documentElement.classList.remove('ui-modal-open');
     };
 
@@ -57,9 +155,15 @@ document.addEventListener('DOMContentLoaded', () => {
         closeBtn.addEventListener('click', closeDrawer);
     }
 
-    // Close the drawer after tapping a navigation link on mobile.
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && sidebar.classList.contains('mobile-open')) {
+            closeDrawer();
+        }
+    });
+
+    // Close the drawer after tapping a navigation link on mobile (unless toggling submenu arrow).
     sidebar.addEventListener('click', (e) => {
-        if (isMobile() && e.target.closest('a.nav-link')) {
+        if (isMobile() && !e.target.closest('.nav-arrow') && e.target.closest('a.nav-link, a.nav-sublink')) {
             closeDrawer();
         }
     });
@@ -107,7 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
  * Polish diacritics and other common Latin characters are transliterated
  * before the ASCII slug is built.
  */
-window.CmsSlugify = window.ModoSlugify = function (value, fallback) {
+window.CmsSlugify = function (value, fallback) {
     var map = {
         'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z',
         'á': 'a', 'à': 'a', 'ä': 'a', 'â': 'a', 'ã': 'a', 'å': 'a', 'ç': 'c', 'č': 'c',

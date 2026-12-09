@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Modo CMS — "Grid / Columns" block tool for Editor.js
+   CMSbyPHP — "Grid / Columns" block tool for Editor.js
    --------------------------------------------------------------------------
    Renders exactly the markup produced by the TinyMCE button: the builder itself
    lives in admin/assets/js/grid-editor.js and is exposed as window.ModoGrid, so
